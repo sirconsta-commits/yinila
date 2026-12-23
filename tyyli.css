@@ -1,0 +1,150 @@
+/* Yksi paletti kaikissa teemoissa: syvä violetti, vaalea keltainen, kulta, kupari, luonnonvalkoinen. Ei vaaleaa liilaa, ei harmaata, ei vihreää. */
+:root{color-scheme:only light;--paperi:#fdf6e6;--kortti:#fffcf3;--keltainen:#fdeab0;--pohjakulta:#f0c75e;--syva:#5f2c7a;--luumu:#3a1a47;--teksti2:#7a4a2e;--hiekka:#eed9a4;--kulta:#c8953a;--kultateksti:#8f5312;--kupari:#a9562b;--r:22px;--varjo:0 6px 22px #a9562b21;--fontti:"Alegreya Sans","Trebuchet MS",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:#f0c75e66}
+html,body{height:100%}
+body{margin:0;background:var(--paperi);color:var(--luumu);font:500 17px/1.45 var(--fontti);font-variant-numeric:lining-nums;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:34px}h2{font-size:23px}h3{font-size:18px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;padding:0 14px;border-radius:999px;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--kulta);outline-offset:2px}
+img{display:block;width:100%;height:auto}::placeholder{color:#a8703f;opacity:1}svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{max-width:1080px;margin:0 auto;padding:22px 18px 116px}
+.paa{background:var(--syva);color:var(--kortti);font-weight:700;font-size:19px;min-height:54px;width:100%;padding:0 26px;box-shadow:0 8px 22px #5f2c7a40}
+.paa:hover{background:#4c2163}
+.sivu{border:1px solid var(--kupari);color:var(--kupari);background:var(--kortti);min-height:48px;padding:0 18px;font-weight:700}
+.sivu:hover{background:var(--keltainen)}
+.linkki{color:var(--syva);font-weight:700;text-decoration:underline;text-decoration-color:var(--kulta);text-underline-offset:4px}
+.ikoni{width:44px;padding:0;display:inline-grid;place-items:center;color:var(--syva)}
+.ikoni:hover{background:var(--keltainen)}
+.rivi{display:flex;gap:10px;align-items:center}.vali{justify-content:space-between}
+.himmea{color:var(--teksti2)}.pieni{font-size:15.5px}
+nav{position:fixed;inset:auto 0 0;background:var(--kortti);border-top:1px solid var(--hiekka);display:flex;justify-content:center;padding:6px 8px 10px;z-index:5}
+nav button{flex:1;max-width:190px;display:grid;justify-items:center;gap:2px;font-size:14.5px;padding:6px 2px;color:var(--teksti2);border-radius:16px}
+nav button[aria-current]{color:var(--luumu);font-weight:700}nav button[aria-current] svg{color:var(--kupari);fill:var(--pohjakulta)}
+.ajossa nav{display:none}
+
+/* Etusivu */
+.kuvitus{margin:-22px -18px 0;aspect-ratio:1200/650;position:relative;overflow:hidden;background:#fdf0d2}
+.kuvitus img{height:100%;object-fit:cover;object-position:100% 50%}
+.kuvitus h1{position:absolute;left:7.8%;top:43%;font:500 58px/1 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 0,"opsz" 144;color:var(--keltainen);display:grid;justify-items:center;filter:drop-shadow(0 2px 5px #2a0d3a80)}
+.kuvitus h1 span{background:linear-gradient(180deg,#fff6d6 22%,#fbdc85 55%,#e5a94a 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding:0 .04em .06em}
+.koriste{width:1.95em;height:auto;margin-top:-.07em;fill:#f3cb6b;stroke:#4d1f70;stroke-width:.9}
+.valinnat{display:grid;gap:26px;padding-top:24px}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:800;font-size:22px;line-height:1.2;padding:0;margin-bottom:10px}
+.palat{display:flex;flex-wrap:wrap;gap:8px}
+.pala{border:1px solid var(--hiekka);background:var(--kortti);padding:0 15px;font-size:17px}
+.pala:hover{border-color:var(--kupari)}
+.pala[aria-pressed=true]{background:var(--pohjakulta);border-color:var(--kulta);color:var(--luumu);font-weight:700}
+.kesto .pala{min-width:56px}
+.oma{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--hiekka);background:var(--kortti);border-radius:999px;padding:0 15px;height:46px}
+.oma:focus-within,.oma.on{border-color:var(--kulta)}.oma input{width:52px;border:0;background:none;text-align:center;outline:0;font-size:17px;padding:8px 0}
+.maarat{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.maarat .pala{padding:0;aspect-ratio:1;min-height:0;border-radius:50%;max-width:56px;width:100%}
+.vinkki{margin-top:10px;font-size:16.5px;color:var(--teksti2)}.vinkki button{padding:0 2px;min-height:32px}
+
+/* Kortit */
+.pakka{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px;margin-top:16px}
+.kortti{background:var(--kortti);border:1px solid #e9c878;border-radius:var(--r);overflow:hidden;padding:0;text-align:left;display:flex;flex-direction:column;box-shadow:var(--varjo);width:100%}
+.kortti>div{padding:12px 14px 14px;display:grid;gap:3px;align-content:start}.kortti h3{hyphens:auto}
+.kortti:hover{border-color:var(--kulta)}
+.kuva{aspect-ratio:5/4;background:var(--paperi);object-fit:cover}
+.suotimet{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+label{display:grid;gap:4px;font-size:15.5px;color:var(--teksti2)}
+select,.kentta{appearance:none;width:100%;height:48px;border:1px solid var(--hiekka);background:var(--kortti);border-radius:16px;padding:0 14px;font-size:17px;color:var(--luumu)}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--kulta) 50%),linear-gradient(-45deg,transparent 50%,var(--kulta) 50%);background-size:6px 6px;background-position:right 20px center,right 14px center;background-repeat:no-repeat;padding-right:34px}
+dl{margin:0;display:grid;gap:0}dl div{display:grid;grid-template-columns:118px 1fr;gap:12px;padding:11px 0;border-top:1px solid var(--hiekka)}
+dt{color:var(--kultateksti);font-size:15px}dd{margin:0}dd span{display:block;color:var(--teksti2);font-size:15px}
+
+dialog{border:0;padding:0;background:var(--kortti);color:var(--luumu);width:min(480px,100%);max-width:100%;max-height:92%;border-radius:28px;overflow:auto;box-shadow:0 20px 60px #3a1a4755}
+dialog::backdrop{background:#3a1a4780}
+dialog .sisus{padding:20px 22px 24px;display:grid;gap:16px}dialog .kuva{border-bottom:1px solid var(--hiekka)}
+dialog .sulje{position:sticky;top:10px;float:right;margin:10px 10px -54px 0;background:var(--kortti);z-index:2;border:1px solid var(--hiekka)}
+@media(max-width:560px){dialog{margin:auto 0 0;width:100%;border-radius:28px 28px 0 0}}
+
+/* Esikatselu */
+.yhteenveto{display:flex;gap:28px;margin:16px 0 4px}.yhteenveto b{display:block;font-weight:800;font-size:35px;line-height:1.1}.yhteenveto span{color:var(--teksti2);font-size:16.5px}
+.huomio{background:var(--keltainen);border-radius:18px;padding:12px 16px;margin-top:14px;font-size:16.5px}
+ol{list-style:none;margin:20px 0;padding:0}
+.asento{display:grid;grid-template-columns:92px 1fr auto;gap:12px;align-items:center;background:var(--kortti);border:1px solid #e9c878;border-radius:var(--r);padding:8px;box-shadow:var(--varjo)}
+.asento img{border-radius:16px}.asento .ikoni+.ikoni{margin-top:0}.napit{display:grid}
+.puolet{font-size:14.5px;color:var(--teksti2);line-height:1.45}
+.vali-aika{margin:0 0 0 45px;padding:9px 0 9px 24px;border-left:1.5px solid var(--kulta);font-size:16px;color:var(--teksti2);display:grid;gap:1px}
+.toimet{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.toimet .paa{grid-column:1/-1}
+.pohja{position:sticky;bottom:78px;margin-top:8px}
+.lista{display:grid;gap:12px;margin-top:16px}.tieto{background:var(--kortti);border:1px solid #e9c878;border-radius:var(--r);padding:14px 10px 14px 18px;box-shadow:var(--varjo)}
+.pinot{display:flex;margin:12px 0 10px}.pinot img{width:58px;border-radius:12px;border:1px solid var(--hiekka);margin-right:-10px}
+.tyhja{text-align:center;padding:26px 16px;display:grid;gap:14px;justify-items:center}.tyhja img{width:min(280px,80%);mix-blend-mode:multiply}
+
+/* Harjoitustila */
+.ajo{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--paperi);overflow:auto;transition:background .8s;z-index:6}
+.ajo.tauko{background:var(--syva);color:var(--kortti)}.tauko .himmea,.tauko .ikoni,.tauko .linkki{color:#fbe3a6}.tauko .ikoni:hover{background:#7a3f97}
+.ylarivi{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 0}
+.eteneminen{display:flex;gap:4px;padding:6px 20px 0}.eteneminen i{height:5px;border-radius:9px;background:var(--hiekka);overflow:hidden}.eteneminen i b{display:block;height:100%;background:var(--kulta);width:0}
+.tauko .eteneminen i{background:#8a4f86}.tauko .eteneminen i b{background:#f0c75e}
+.keskus{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 20px;gap:clamp(4px,1vh,12px)}
+.keskus img{width:auto;height:clamp(130px,31vh,330px)}
+.aika{font-size:clamp(66px,21vw,112px);font-weight:500;line-height:1;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.02em}
+.vaihe{font-size:18.5px;font-weight:700;color:var(--syva)}.tauko .vaihe{color:inherit}
+.tiedot{font-size:16.5px;line-height:1.45;max-width:42ch}.tiedot b{font-weight:700;color:var(--kultateksti)}
+.kuu{margin:24px 0;width:min(66vw,40vh,330px);aspect-ratio:1;border-radius:50%;background:#fbe3a6;color:var(--luumu);box-shadow:0 0 0 10px #f0c75e2e,0 0 0 24px #c8743a26;display:grid;place-items:center;align-content:center}.kuu .aika{font-size:clamp(52px,16vw,88px)}
+.ohjaus{display:flex;justify-content:center;align-items:center;gap:18px;padding:6px 16px}
+.iso{width:76px;height:76px;padding:0;display:grid;place-items:center;background:var(--syva);color:var(--kortti);border-radius:50%}.iso svg{width:32px;height:32px}.tauko .iso{background:var(--kortti);color:var(--syva)}
+.ohjaus .ikoni{width:54px;height:54px}.ohjaus .ikoni svg{width:28px;height:28px}
+.alin{display:flex;justify-content:space-between;padding:0 14px 14px}
+.sanoma{min-height:26px;font-weight:700;font-size:21px;line-height:1.3}
+.seuraava{font-size:16.5px}
+#ilmoitus{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--luumu);color:var(--kortti);border-radius:999px;padding:4px 8px 4px 20px;display:none;align-items:center;gap:6px;z-index:9;max-width:calc(100% - 24px);min-height:48px;font-size:16.5px}
+#ilmoitus.nay{display:flex}#ilmoitus button{color:#f0c75e;font-weight:700}#ilmoitus span{padding-right:12px}
+@media(min-width:640px){.etu{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,44px);align-items:start}.kuvitus{margin:0;border-radius:28px;position:sticky;top:22px}.valinnat{padding-top:4px}.esi{max-width:680px;margin:auto}.pakka{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.ajossa #ilmoitus{bottom:auto;top:64px;border-radius:20px;width:min(400px,calc(100% - 32px));background:var(--luumu);padding:10px 10px 10px 20px}
+*{scrollbar-color:#dba75a transparent;scrollbar-width:thin}
+@media(max-width:560px){.suotimet{grid-template-columns:1fr 1fr}.suotimet label:last-child{grid-column:1/-1}}
+@media(max-height:720px){.keskus{gap:3px}.keskus h1{font-size:28px}.keskus .aika{font-size:60px}.keskus img{height:23vh}.sanoma{min-height:0;font-size:18px}.iso{width:62px;height:62px}.kuu{margin:14px 0;width:min(60vw,36vh)}.alin{padding-bottom:6px}}
+.tauko .sanoma{color:#fbe3a6}.huomio{border:1px solid #f0c75e}
+@media(min-width:640px) and (max-width:859px){.maarat{grid-template-columns:repeat(4,56px);gap:8px}}
+@media(min-width:640px) and (max-width:859px){.kuvitus h1{font-size:46px}}
+
+/* Korttien kultareunus ja kirjasin */
+:root{--kultareuna:linear-gradient(135deg,#f3d27a,#b9812c 30%,#f8e3a4 50%,#b27a26 72%,#ecc868)}
+.kortti,.asento{border:3px solid transparent;background:linear-gradient(var(--kortti),var(--kortti)) padding-box,var(--kultareuna) border-box;position:relative}
+.kortti:hover{border-color:transparent;box-shadow:0 8px 26px #a9562b40}
+.kortti::after,.korttisivu::after{content:"";position:absolute;inset:5px;border:1px solid var(--kulta);border-radius:15px;pointer-events:none}
+.kortti .kuva,.korttisivu .kuva{border-bottom:2px solid #d9a94a}
+.kortti>div{padding:12px 16px 18px}
+.kortti h3,.korttisivu h1,.asento h3{line-height:1.08}
+.kortti h3{font-size:20.5px}.asento h3{font-size:20px}.korttisivu h1{font-size:34px}
+.kortti .pieni{font-size:16px;line-height:1.3}.asento .puolet{font-size:16px;line-height:1.35}
+.korttisivu{position:relative;font-size:18px;line-height:1.4}.korttisivu dt,.korttisivu dd span{font-size:17px}.korttisivu dl div{border-top-color:#dcb560}
+dialog:has(.korttisivu){border:3px solid transparent;background:linear-gradient(var(--kortti),var(--kortti)) padding-box,var(--kultareuna) border-box}
+.korttisivu::after{inset:7px;border-width:1.5px;border-radius:20px}.korttisivu .sisus{padding:16px 26px 24px;gap:11px}.korttisivu dl div{padding:8px 0}.kortti h3{overflow-wrap:anywhere}
+.asento .puolet{font-size:15.5px}
+@media(max-width:400px){.pakka{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kortti>div{padding:11px 13px 16px}.kortti h3{font-size:19px}.asento{grid-template-columns:78px 1fr auto;gap:9px}.asento .puolet{font-size:15px;letter-spacing:-.01em}.asento .ikoni{width:40px}}
+@media(max-width:374px){h1{font-size:29px}.kuvitus h1{font-size:49px}}
+
+/* Yötila Hiillos: tumma luumu, kuparinen kuu, kulta */
+.yo{color-scheme:only dark;--paperi:#170b1b;--kortti:#211126;--keltainen:#3a1d3f;--pohjakulta:#f0c75e;--syva:#f0c75e;--luumu:#fdeab0;--teksti2:#e9bd84;--hiekka:#7a4a2c;--kultateksti:#f0c75e;--kupari:#eba468;--varjo:0 6px 24px #0a030d80;--kultareuna:linear-gradient(135deg,#d9b05c,#8a5a22 30%,#e6c67c 50%,#84561f 72%,#cfa24c)}
+.yo .paa,.yo .iso{background:linear-gradient(135deg,#f3d27a,#d9a548);color:#2c1439;box-shadow:0 8px 24px #0a030d80}.yo .paa:hover{background:#f3d27a}
+.yo .pala[aria-pressed=true]{color:#2c1439}.yo .linkki{color:#f6d98c}
+.yo .kuvitus{background:#1f0b2c}.yo .kuvitus h1{filter:drop-shadow(0 2px 6px #0a030d)}.yo .koriste{fill:#e6b95c;stroke:#1f0b2c}
+.yo .kortti .kuva,.yo .korttisivu .kuva{border-bottom-color:#b07a30}.yo .korttisivu dl div{border-top-color:#7a4a2c}
+.yo .kortti:hover{box-shadow:0 8px 26px #0a030d}.yo .tieto{border-color:#8a5a2c}.yo .huomio{border-color:#b07a30}
+.yo nav button[aria-current] svg{color:#f0c75e;fill:#f0c75e55}
+.yo ::placeholder{color:#c98f5c}.yo dialog::backdrop{background:#0a030dc0}.yo dialog{box-shadow:0 20px 60px #0a030d}
+.yo .tyhja img{mix-blend-mode:normal;border-radius:20px}
+.yo #ilmoitus{background:#4a2450;color:#fdeab0}
+.yo .keskus img{border-radius:22px;border:2px solid #b07a30}
+.yo .ajo.tauko{background:#2a1036;color:#fdeab0}.yo .tauko .vaihe{color:inherit}.yo .tauko .ikoni:hover{background:#4a2450}.yo .tauko .eteneminen i{background:#5e3340}
+.yo .tauko .iso{background:linear-gradient(135deg,#f3d27a,#d9a548);color:#2c1439}
+.yo .kuu{background:#a4552f;color:#fff0c8;box-shadow:0 0 0 2px #f0c070,0 0 0 13px #a4552f40,0 0 50px 20px #e08a4530}
+.teema{padding-top:4px}
+#ilmoitus{width:max-content;max-width:calc(100% - 32px)}#ilmoitus button{flex:none}
+
+/* Päivän ja yön kytkin: lootusnappi täyttää kehyksen korkeuden. Vapaa puoli näyttää värillä, mihin vaihdetaan: violetti = yö, keltainen = päivä */
+.kytkin{position:absolute;left:16px;top:14px;width:76px;height:40px;min-height:0;padding:0;border:0;border-radius:20px;cursor:pointer;background:#3a1a47;box-shadow:0 3px 10px #2a0d3a50;transition:background .3s;-webkit-tap-highlight-color:transparent}
+.kytkin::after{content:"";position:absolute;inset:-8px}
+.kytkin i{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff0b0,#f0bd4e);box-shadow:inset 0 0 0 1.5px #c8953a;transition:transform .3s,background .3s}
+.kytkin i svg{width:31px;height:auto;margin-top:-2px;fill:#5f2c7a;stroke:#fbe3a0;stroke-width:1.3}
+.yo .kytkin{background:#ffd766;box-shadow:0 3px 10px #0a030d80}
+.yo .kytkin i{transform:translateX(36px);background:linear-gradient(145deg,#c96f42,#9c4c29);box-shadow:inset 0 0 0 1.5px #f0c070}
+.yo .kytkin i svg{fill:#fdeab0;stroke:#7a3519}

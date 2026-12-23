@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Yinilä</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="kuvake-192.png">
+<link rel="apple-touch-icon" href="kuvake-180.png">
+<meta name="apple-mobile-web-app-title" content="Yinilä">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Fraunces:opsz,wght,SOFT,WONK@144,500,100,0&display=swap">
+<meta name="theme-color" content="#fdf6e6">
+<link rel="stylesheet" href="tyyli.css">
+<script>try{const t=JSON.parse(localStorage.getItem("yin.teema"));if(t==="yo"||(t==="puhelin"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("yo")}catch{}</script>
+</head>
+<body>
+<main id="nakyma"></main>
+<nav id="valikko" aria-label="Päävalikko"></nav>
+<dialog id="ikkuna"></dialog>
+<div id="ilmoitus" role="status" aria-live="polite"></div>
+<script src="asennot.js"></script>
+<script src="logiikka.js"></script>
+<script src="sovellus.js"></script>
+<script src="asennus.js"></script>
+</body>
+</html>
