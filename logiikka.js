@@ -18,10 +18,20 @@ const vara = a => Math.max(0, ylaraja(a) - a.min), kerroin = a => a.puolet ? 2 :
 // Muutamalla asennolla on pidempi pito pitkissä harjoituksissa (pitka). Muuten kortin aika pätee.
 const pituudelle = (l, sek) => l.map(a => a.pitka && sek >= a.pitka.alk * 60 ? { ...a, min: Math.max(a.min, a.pitka.min) } : a);
 const sallittu = a => Math.max(ylaraja(a), a.pitka?.min || 0);     // pisin aika, joka tallennetussa harjoituksessa voi olla
-function vaiheet(lista) {
+// Valitsee kuhunkin väliin liikkeen sen mukaan, mitä aluetta edellinen asento availi. Sama liike ei toistu heti perään.
+function valiliikkeet(lista, liikkeet) {
+  const kerrat = {}, tulos = [], ka = (l, k) => l.length ? l.reduce((x, y) => x + (k[y] || 0), 0) / l.length : 0;
+  lista.slice(0, -1).forEach(a => {
+    const p = q => ka(a.ensi, q.alueet) + .25 * ka(a.toissi, q.alueet) - .6 * (kerrat[q.id] || 0) - (tulos.at(-1) === q.id ? 9 : 0);
+    const paras = [...liikkeet].sort((x, y) => p(y) - p(x))[0]; kerrat[paras.id] = (kerrat[paras.id] || 0) + 1; tulos.push(paras.id);
+  });
+  return tulos;
+}
+function vaiheet(lista, liikkeet) {
+  const valit = liikkeet ? valiliikkeet(lista, liikkeet) : [];
   const v = [];
   lista.forEach((a, i) => {
-    if (i) v.push({ t: 'lepo', s: LEPO, i: i - 1 }, { t: 'siirtyma', s: SIIRTYMA, i });
+    if (i) v.push({ t: 'lepo', s: LEPO, i: i - 1, ...(valit[i - 1] ? { liike: valit[i - 1] } : {}) }, { t: 'siirtyma', s: SIIRTYMA, i });
     if (a.puolet) v.push({ t: 'pito', s: a.min * 60, i, p: 'Oikea puoli' }, { t: 'puoli', s: PUOLILEPO, i }, { t: 'pito', s: a.min * 60, i, p: 'Vasen puoli', loppu: 1 });
     else v.push({ t: 'pito', s: a.min * 60, i, loppu: 1 });
   });
@@ -111,6 +121,12 @@ function muodosta(kaikki, { sek, n, alueet, taso = '', el = '', valta = [] }, rn
   return venyta(paras, tavoite).sort((a, b) => a.jarj - b.jarj);
 }
 
+// Vaihdettavan asennon pito sovitetaan mahdollisimman lähelle vanhan asennon viemää aikaa, kortin omissa rajoissa
+function sovita(a, vanha) {
+  const m = Math.floor((osuus(vanha) - (a.puolet ? PUOLILEPO : 0)) / 60 / kerroin(a));
+  return { ...a, min: Math.max(a.min, Math.min(ylaraja(a), m)) };
+}
+
 // Aikaleimoihin perustuva kello. tila = {v, k, ennen, alku, tehty}; alku=null kun pysäytetty.
 const Kello = {
   uusi: v => ({ v, k: 0, ennen: 0, alku: null, aika: 0, tehdyt: [], valmis: false }),
@@ -139,4 +155,4 @@ const Kello = {
   edellinen(t, nyt) { Kello.siirry(t, t.k - 1, nyt); },
   ohita(t, nyt) { const i = t.v[t.k].i, k = t.v.findIndex((v, x) => x > t.k && v.t === 'siirtyma' && v.i > i); Kello.siirry(t, k < 0 ? t.v.length : k, nyt); }
 };
-if (typeof module !== 'undefined') module.exports = { tasolle, onElementti, porras, ylaraja, pituudelle, sallittu, vaiheet, kesto, rajat, sopivatMaarat, muodosta, hinta, osuus, osuma, Kello };
+if (typeof module !== 'undefined') module.exports = { valiliikkeet, sovita, tasolle, onElementti, porras, ylaraja, pituudelle, sallittu, vaiheet, kesto, rajat, sopivatMaarat, muodosta, hinta, osuus, osuma, Kello };

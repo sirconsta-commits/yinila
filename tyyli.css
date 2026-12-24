@@ -148,3 +148,18 @@ dialog:has(.korttisivu){border:3px solid transparent;background:linear-gradient(
 .yo .kytkin{background:#ffd766;box-shadow:0 3px 10px #0a030d80}
 .yo .kytkin i{transform:translateX(36px);background:linear-gradient(145deg,#c96f42,#9c4c29);box-shadow:inset 0 0 0 1.5px #f0c070}
 .yo .kytkin i svg{fill:#fdeab0;stroke:#7a3519}
+
+/* Raahaaminen, vaihto ja väliliikkeet */
+.asento[data-i]:has(.kahva){grid-template-columns:20px 84px 1fr auto;gap:9px;padding-left:4px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.asento[data-i] img{-webkit-user-drag:none;pointer-events:none}
+.kahva{align-self:stretch;min-height:0;width:26px;margin-right:-6px;padding:0;background:none;color:var(--kulta);display:grid;place-items:center;touch-action:none;cursor:grab}.kahva svg{width:11px;height:24px;fill:currentColor;stroke:none}
+.raahaus>li{transition:transform .18s ease}.raahaus .nostettu{transition:none;position:relative;z-index:5;cursor:grabbing;box-shadow:0 14px 34px #5a2a1066}
+.ohjerivi{font-size:16px;color:var(--teksti2);margin-top:14px}
+.ryhma{font-size:19px;margin:4px 0 -6px}.vaihdot{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}.vaihdot .himmea{display:block}
+.vali-aika>div{display:grid;gap:1px}.liikkeella{grid-template-columns:64px 1fr;gap:12px;align-items:center}
+.liikekuva{position:relative;display:block}.liikekuva img{display:block;width:100%;height:auto}.liikkeella .liikekuva{border-radius:12px;overflow:hidden}
+.keskus .liikekuva img{width:auto;height:clamp(130px,31vh,330px)}
+.kaksi img+img{position:absolute;inset:0;margin:auto;animation:vuorottelu 9s ease-in-out infinite}.kaksi img:first-child{animation:vuorottelu 9s ease-in-out -4.5s infinite}.peili{transform:scaleX(-1)}
+@keyframes vuorottelu{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+@media(max-height:720px){.keskus .liikekuva img{height:23vh}}
+@media(prefers-reduced-motion:reduce){.kaksi img{animation:none!important}.kaksi img+img{opacity:0}}
