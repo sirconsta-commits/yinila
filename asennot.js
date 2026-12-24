@@ -62,7 +62,7 @@ const PERUSASENNOT = [
 const LIIKKEET = [
   { id: 'kissa-lehma', nimi: 'Kissa-lehmä', ohje: 'Pyöristä ja notkista selkää vuorotellen hengityksen tahdissa.', kuvat: ['kissa', 'lehma'], alueet: { selka: 3, hartiat: 3, rinta: 2.5, kyljet: 2, alaselka: 1.5 } },
   { id: 'tuulilasinpyyhkijat', nimi: 'Tuulilasinpyyhkijät', ohje: 'Laske polvia rauhallisesti vuorotellen kummallekin puolelle.', kuvat: ['tuulilasinpyyhkijat', 'peili'], alueet: { lonkat: 3, etu: 3, kyljet: 3, alaselka: 1.5, selka: 1, jalat: 1 } },
-  { id: 'lonkkien-availu', nimi: 'Lonkkien availu istuen', ohje: 'Kohota ja laske polvia kevyesti jalkapohjat yhdessä.', kuvat: ['lonkkien-availu'], alueet: { lonkat: 3, taka: 2, jalat: 2, etu: 1.5 } },
+  { id: 'lonkkien-availu', nimi: 'Lonkkien availu istuen', ohje: 'Pidä jalat suorina. Vie isovarpaat ensin yhteen ja käännä ne sitten osoittamaan sivuille.', kuvat: ['lonkkien-availu', 'lonkkien-availu-auki'], alueet: { lonkat: 3, taka: 2, jalat: 2, etu: 1.5 } },
   { id: 'heijaus', nimi: 'Heijaus vatsamakuulla', ohje: 'Keinuta lantiota pehmeästi puolelta toiselle.', kuvat: ['heijaus'], alueet: { alaselka: 3, rinta: 2, etu: 2, selka: 1.5, jalat: 1 } },
   { id: 'palauttava', nimi: 'Palauttava asento', ohje: 'Anna polvien nojata toisiinsa ja alaselän levätä alustaa vasten.', kuvat: ['palauttava'], alueet: { taka: 3, jalat: 3, alaselka: 2.5, rinta: 2, hartiat: 1.5, selka: 1.5, lonkat: 1 } }
 ];
