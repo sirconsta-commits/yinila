@@ -59,7 +59,7 @@ const lajit = l => Object.entries(V.tiedot).filter(([, d]) => d?.laji === l).map
 /* ---------- Asennot: perustietokanta + omat lisäykset ja muokkaukset ---------- */
 function kaikki() {
   const m = new Map(PERUSASENNOT.map(a => [a.id, a]));
-  for (const { id, a } of lajit('asento')) if (a && a.nimi && Array.isArray(a.ensi) && a.min > 0) m.set(id.slice(2), { ...a, id: id.slice(2), oma: true });
+  for (const { id, a } of lajit('asento')) if (a && a.nimi && Array.isArray(a.ensi) && a.min > 0) m.set(id.slice(2), { taso: m.get(id.slice(2))?.taso || 'edistynyt', ...a, id: id.slice(2), oma: true });
   return [...m.values()];
 }
 const hae = id => kaikki().find(a => a.id === id);
@@ -86,11 +86,14 @@ const elementit = a => a.elt || [a.el];                              // vanhoiss
 const kestoTeksti = a => a.puolet ? `${a.min} min / puoli` : `${a.min} min`;
 
 /* ---------- Tila ---------- */
-const S = Object.assign({ sivu: 'etu', T: 45, n: 5, alueet: [], suodin: { alue: '', el: '', mer: '' }, valilehti: 'tallennetut', aani: true, ohjelma: null, ajo: null, loppu: null }, lue('yin.tila', {}));
+const S = Object.assign({ sivu: 'etu', T: 45, n: 5, alueet: [], taso: '', el: '', suodin: { alue: '', el: '', mer: '' }, valilehti: 'tallennetut', aani: true, ohjelma: null, ajo: null, loppu: null }, lue('yin.tila', {}));
 [S.ohjelma, S.ajo, S.loppu].forEach(oikaise);
 const muista = () => talleta('yin.tila', S);
 // kestot = harjoituskohtaiset pidennetyt pitoajat; kortin oma suositeltu kesto ei muutu
 const asennoiksi = o => (o?.idt || []).map(hae).filter(Boolean).map(a => { const m = o.kestot?.[a.id]; return m > a.min && m <= sallittu(a) ? { ...a, min: m } : a; });
+const rajaus = o => ({ alueet: [...(o?.alueet || [])], taso: o?.taso || '', el: o?.el || '' });
+// Harjoituksen valinnat luettavana: haastavuus, elementti ja kehon alue
+const kuvaus = o => [TASOT[o.taso], ELEMENTIT.includes(o.el) && 'Elementti ' + o.el, (o.alueet?.length || !(o.taso || o.el)) && alueNimet(o.alueet)].filter(Boolean).join(' · ');
 const pidot = l => Object.fromEntries(l.map(a => [a.id, a.min]));
 const ohjelma = () => asennoiksi(S.ohjelma);
 // Harjoituksen toivottu pituus; tallennetulla harjoituksella päätellään todellisesta kestosta
@@ -100,7 +103,7 @@ function mene(sivu) { S.sivu = sivu; muista(); piirra(); scrollTo(0, 0); }
 
 /* ---------- Näkymät ---------- */
 function vinkki() {
-  const sek = S.T * 60, k = pituudelle(kaikki(), sek), [a, b] = rajat(k, Math.min(S.n, k.length)), ok = sopivatMaarat(k, sek);
+  const sek = S.T * 60, k = pituudelle(tasolle(kaikki(), S.taso), sek), [a, b] = rajat(k, Math.min(S.n, k.length)), ok = sopivatMaarat(k, sek);
   if (sek >= a && sek <= b) return `${asentoa(S.n)} sopii ${S.T} minuuttiin.`.replace('asentoa sopii', 'asentoa sopii');
   const ehdota = ok.length ? ok[Math.floor(ok.length / 2)] : sek < a ? 1 : 8;
   const loppu = ehdota === S.n ? '' : ` <button class="linkki" id="ehdotus" data-t="maara" data-v="${ehdota}">Valitse ${asentoa(ehdota)}</button>`;
@@ -115,17 +118,20 @@ const nakymat = {
     <fieldset class="kesto"><legend>Kesto</legend><div class="palat">${KESTOT.map(m => pala('kesto', m, m + ' min', S.T === m, 'k' + m)).join('')}
       <span class="oma ${KESTOT.includes(S.T) ? '' : 'on'}"><label for="oma-kesto" style="display:inline;font-size:17px">Oma</label><input id="oma-kesto" type="number" inputmode="numeric" min="5" max="180" value="${KESTOT.includes(S.T) ? '' : S.T}" placeholder="50"> min</span></div></fieldset>
     <fieldset><legend>Asentojen määrä</legend><div class="maarat">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button class="pala" id="n${n}" data-t="maara" data-v="${n}" aria-pressed="${S.n === n}" aria-label="${asentoa(n)}">${n}</button>`).join('')}</div><p class="vinkki" id="vinkki" aria-live="polite">${vinkki()}</p></fieldset>
+    <fieldset><legend>Haastavuus</legend><div class="palat">${pala('taso', '', 'Vapaa valinta', !S.taso, 'h-vapaa')}${Object.entries(TASOT).map(([k, n]) => pala('taso', k, n, S.taso === k, 'h-' + k)).join('')}</div></fieldset>
     <fieldset><legend>Kehon alue</legend><div class="palat">${pala('alue', '', 'Vapaa valinta', !S.alueet.length, 'a-vapaa')}${pala('alue', 'koko', 'Koko keho', S.alueet.includes('koko'), 'a-koko')}${Object.entries(ALUEET).map(([k, n]) => pala('alue', k, n, S.alueet.includes(k), 'a-' + k)).join('')}</div></fieldset>
+    <fieldset><legend>Elementti</legend><div class="palat">${pala('elementti', '', 'Vapaa valinta', !S.el, 'el-vapaa')}${ELEMENTIT.map(x => pala('elementti', x, x, S.el === x, 'el-' + x)).join('')}</div></fieldset>
     <button class="paa" id="luo" data-t="luo">Luo harjoitus</button>
     <fieldset class="teema"><legend>Ulkoasu</legend><div class="palat">${Object.entries(TILAT).map(([k, n]) => pala('teema', k, n, tila === k, 't-' + k)).join('')}</div></fieldset>
   </div></div>`,
 
   esi: () => {
     const l = ohjelma(); if (!l.length) { S.sivu = 'etu'; return nakymat.etu(); }
-    const o = S.ohjelma, k = kesto(l), rento = vaiheet(l).find(v => v.t === 'loppu'), ero = o.T && !o.muokattu ? Math.abs(k - o.T * 60) : 0;
-    return `<div class="esi"><h1>${esc(o.nimi || 'Harjoituksesi')}</h1><p class="himmea" style="margin-top:6px">${esc(alueNimet(o.alueet))}</p>
+    const o = S.ohjelma, k = kesto(l), rento = vaiheet(l).find(v => v.t === 'loppu'), muita = o.el ? l.filter(a => !onElementti(a, o.el)).length : 0, ero = o.T && !o.muokattu ? Math.abs(k - o.T * 60) : 0;
+    return `<div class="esi"><h1>${esc(o.nimi || 'Harjoituksesi')}</h1><p class="himmea" style="margin-top:6px">${esc(kuvaus(o))}</p>
     <div class="yhteenveto"><div><b>${min(k)}</b><span>kokonaiskesto</span></div><div><b>${l.length}</b><span>${l.length === 1 ? 'asento' : 'eri asentoa'}</span></div></div>
     ${ero > 60 ? `<p class="huomio">Toiveesi oli ${o.T} min. Lähin mahdollinen harjoitus, jossa on ${asentoa(o.n)}, kestää ${min(k)}.</p>` : ''}
+    ${muita ? `<p class="huomio">${o.el}-asentoja on mukana ${l.length - muita}. Harjoitusta täydentää ${muita === 1 ? 'yksi muu asento' : muita + ' muuta asentoa'}.</p>` : ''}
     <ol>${l.map((a, i) => `${i ? `<li class="vali-aika"><span>Lepohetki 2 min</span><span>Siirtyminen seuraavaan asentoon 30 s</span></li>` : ''}<li class="asento">${kuva(a)}<div><h3>${tavutettu(a.nimi)}</h3><p class="puolet">${a.puolet ? `Oikea puoli ${a.min} min<br>Puolenvaihtolepo 1 min<br>Vasen puoli ${a.min} min` : `${a.min} min`}</p></div>
       <div class="napit"><button class="ikoni" id="v${i}" data-t="vaihda" data-v="${i}" aria-label="Vaihda ${esc(a.nimi)} toiseen">${I.vaihda}</button>${l.length > 1 ? `<button class="ikoni" id="p${i}" data-t="poista-asento" data-v="${i}" aria-label="Poista ${esc(a.nimi)}">${I.roska}</button>` : ''}</div></li>`).join('')}${rento ? `<li class="vali-aika"><span>Siirtyminen loppurentoutukseen 30 s</span></li><li class="asento"><img class="kuva" ${lahteet('loppurentoutus')} sizes="190px" alt="" width="600" height="480"><div><h3>Loppurentoutus</h3><p class="puolet">${min(rento.s)}</p></div></li>` : ''}</ol>
     <div class="toimet"><button class="sivu" id="sekoita" data-t="sekoita">Sekoita uudelleen</button><button class="sivu" id="tallenna" data-t="tallenna">Tallenna</button></div>
@@ -150,8 +156,8 @@ const nakymat = {
     ${l.length ? `<div class="lista">${l.slice(0, 60).map(x => {
       const as = asennoiksi(x), pv = new Date(x.luotu).toLocaleDateString('fi-FI', { weekday: 'long', day: 'numeric', month: 'long' });
       return `<article class="tieto"><div class="rivi vali"><h2>${esc(x.nimi || 'Harjoitus')}</h2><span class="rivi" style="gap:0">${t !== 'tehdyt' ? `<button class="ikoni" id="t-${x.id}" data-t="suosikki" data-v="${x.id}" aria-pressed="${!!x.suosikki}" aria-label="Suosikki" ${x.suosikki ? 'style="color:var(--kulta)"' : ''}>${x.suosikki ? I.tahti.replace('<svg', '<svg style="fill:currentColor"') : I.tahti}</button>` : ''}<button class="ikoni" id="r-${x.id}" data-t="poista" data-v="${x.id}" aria-label="Poista harjoitus">${I.roska}</button></span></div>
-        <p class="himmea pieni">${t === 'tehdyt' ? esc(pv) + ' · ' + min(Math.round(x.sek / 30) * 30) + ' · ' + asentoa(x.tehty) : min(as.length ? kesto(as) : 0) + ' · ' + asentoa(as.length)} · ${esc(alueNimet(x.alueet))}</p>
-        <div class="pinot">${as.map(kuva).join('')}</div>${as.length ? `<button class="linkki" style="padding:0" id="o-${x.id}" data-t="avaa" data-v="${x.id}">${t === 'tehdyt' ? 'Tee uudelleen' : 'Avaa harjoitus'}</button>` : ''}</article>`; }).join('')}</div>`
+        <p class="himmea pieni">${t === 'tehdyt' ? esc(pv) + ' · ' + min(Math.round(x.sek / 30) * 30) + ' · ' + asentoa(x.tehty) : min(as.length ? kesto(as) : 0) + ' · ' + asentoa(as.length)} · ${esc(kuvaus(x))}</p>
+        <div class="pinot">${as.map(a => kuva(a)).join('')}</div>${as.length ? `<button class="linkki" style="padding:0" id="o-${x.id}" data-t="avaa" data-v="${x.id}">${t === 'tehdyt' ? 'Tee uudelleen' : 'Avaa harjoitus'}</button>` : ''}</article>`; }).join('')}</div>`
       : `<div class="tyhja"><img src="${kuvat()}makaava-perhonen.webp" alt=""><p class="himmea">${tyhja}</p><button class="sivu" data-t="sivu" data-v="etu">Luo harjoitus</button></div>`}</div>`;
   },
 
@@ -175,7 +181,7 @@ const nakymat = {
 
   loppu: () => { const x = S.loppu; if (!x) { S.sivu = 'etu'; return nakymat.etu(); }
     return `<div class="etu"><div class="kuvitus"><img src="${kuvat()}etusivu.webp" alt=""></div><div class="valinnat"><h1>Harjoitus on päättynyt</h1><p>Kiitä kehoasi ja anna itsellesi vielä hetki aikaa.</p>
-    <dl><div><dt>Kokonaiskesto</dt><dd>${Math.floor(x.sek / 60)} min ${x.sek % 60} s</dd></div><div><dt>Asentoja</dt><dd>${x.tehty}</dd></div><div><dt>Kohdealue</dt><dd>${esc(alueNimet(x.alueet))}</dd></div></dl>
+    <dl><div><dt>Kokonaiskesto</dt><dd>${Math.floor(x.sek / 60)} min ${x.sek % 60} s</dd></div><div><dt>Asentoja</dt><dd>${x.tehty}</dd></div><div><dt>Harjoitus</dt><dd>${esc(kuvaus(x))}</dd></div></dl>
     <button class="paa" data-t="sivu" data-v="etu">Valmis</button><button class="sivu" data-t="tallenna">Tallenna harjoitus</button></div></div>`; }
 };
 function piirra() {
@@ -213,6 +219,7 @@ function lomake() {
     <label for="l-kuva">Kuva<select id="l-kuva">${PERUSASENNOT.map(p => `<option value="${p.id}" ${d.kuva === p.id ? 'selected' : ''}>${p.nimi}</option>`).join('')}</select></label>
     <fieldset><legend>Ensisijainen alue</legend>${ruudut('ensi', A)}</fieldset><fieldset><legend>Muut alueet</legend>${ruudut('toissi', A.filter(([k]) => !d.ensi.includes(k)))}</fieldset>
     <fieldset><legend>Meridiaanit</legend>${ruudut('mer', MERIDIAANIT.map(x => [x, x]))}</fieldset><fieldset><legend>Elementit</legend>${ruudut('elt', ELEMENTIT.map(x => [x, x]))}</fieldset>
+    <fieldset><legend>Haastavuus</legend><div class="palat">${Object.entries(TASOT).map(([k, n]) => pala('lomake-taso', k, n, d.taso === k, 'l-t-' + k)).join('')}</div></fieldset>
     <fieldset><legend>Kesto</legend><div class="palat">${[2, 3, 4, 5].map(m => pala('lomake-kesto', 'p' + m, `Molemmat puolet, ${m} min per puoli`, d.puolet && d.min === m, 'l-p' + m)).join('')}${[3, 4, 5, 6, 7, 8].map(m => pala('lomake-kesto', m, `Kerran, ${m} min`, !d.puolet && d.min === m, 'l-m' + m)).join('')}</div></fieldset>
     <p id="l-virhe" role="alert" style="color:#8a3560"></p><button class="paa" data-t="lomake-talleta">Tallenna kortti</button>
     ${d.id && V.tiedot['a-' + d.id] ? `<button class="linkki" data-t="lomake-poista">${PERUSASENNOT.some(p => p.id === d.id) ? 'Palauta alkuperäinen kortti' : 'Poista kortti'}</button>` : ''}</div>`);
@@ -220,7 +227,8 @@ function lomake() {
 }
 function vaihtoIkkuna(i) {
   const l = ohjelma(), nyt = l[i], al = S.ohjelma.alueet.filter(x => x !== 'koko'), kohde = al.length ? al : nyt.ensi;
-  const e = pituudelle(kaikki(), pituus(S.ohjelma) * 60).filter(a => !l.some(x => x.id === a.id)).sort((a, b) => osuma(b, kohde) - osuma(a, kohde) || Math.abs(osuus(a) - osuus(nyt)) - Math.abs(osuus(b) - osuus(nyt)));
+  const el = S.ohjelma.el, sopii = a => el && onElementti(a, el) ? 1 : 0;
+  const e = pituudelle(tasolle(kaikki(), S.ohjelma.taso), pituus(S.ohjelma) * 60).filter(a => !l.some(x => x.id === a.id)).sort((a, b) => sopii(b) - sopii(a) || osuma(b, kohde) - osuma(a, kohde) || Math.abs(osuus(a) - osuus(nyt)) - Math.abs(osuus(b) - osuus(nyt)));
   avaa(`<div class="sisus"><h2 style="padding-right:50px">Vaihda ${esc(nyt.nimi)}</h2><div class="pakka" style="margin:0;grid-template-columns:repeat(2,minmax(0,1fr))">${e.map(a => `<button class="kortti" data-t="vaihda-tahan" data-i="${i}" data-v="${esc(a.id)}">${kuva(a)}<div><h3>${tavutettu(a.nimi)}</h3><span class="pieni" style="color:var(--kultateksti)">${kestoTeksti(a)}</span></div></button>`).join('')}</div></div>`);
 }
 function tallennusIkkuna() {
@@ -252,8 +260,8 @@ function vaiheAlkoi(ed) {
   merkki(v);
 }
 function paata() {
-  const { t, asennot, alueet, nimi } = S.ajo; valvo(false); merkki(null); S.sanoma = '';
-  S.loppu = { laji: 'tehty', luotu: Date.now(), nimi: nimi || '', idt: asennot.map(a => a.id), kestot: pidot(asennot), alueet, sek: Math.round(t.aika / 1000), tehty: t.tehdyt.length };
+  const { t, asennot, nimi } = S.ajo; valvo(false); merkki(null); S.sanoma = '';
+  S.loppu = { laji: 'tehty', luotu: Date.now(), nimi: nimi || '', idt: asennot.map(a => a.id), kestot: pidot(asennot), ...rajaus(S.ajo), sek: Math.round(t.aika / 1000), tehty: t.tehdyt.length };
   if (t.tehdyt.length) pane('t-' + uid(), S.loppu);
   S.ajo = null; mene('loppu');
 }
@@ -275,8 +283,8 @@ addEventListener('pagehide', muista);
 
 /* ---------- Toiminnot ---------- */
 function luo(valta) {
-  const o = S.ohjelma, asetus = valta ? { T: o.T, n: o.n, alueet: o.alueet } : { T: S.T, n: S.n, alueet: [...S.alueet] };
-  const l = muodosta(kaikki(), { sek: asetus.T * 60, n: asetus.n, alueet: asetus.alueet, valta: valta || [] });
+  const o = S.ohjelma, asetus = valta ? { T: o.T, n: o.n, ...rajaus(o) } : { T: S.T, n: S.n, ...rajaus(S) };
+  const l = muodosta(kaikki(), { ...rajaus(asetus), sek: asetus.T * 60, n: asetus.n, valta: valta || [] });
   S.ohjelma = { ...asetus, idt: l.map(a => a.id), kestot: pidot(l) };
 }
 function ohjaa(fn) { const t = S.ajo.t, ed = t.v[t.k]; Kello.paivita(t, Date.now()); if (!t.valmis) fn(t, Date.now()); if (t.valmis) return paata(); if (t.alku != null && t.v[t.k] !== ed) vaiheAlkoi(ed); muista(); piirra(); }
@@ -287,33 +295,36 @@ const T = {
   teema: v => { tila = TILAT[v] ? v : 'paiva'; talleta('yin.teema', tila); valaise(); },
   kytkin: () => T.teema(yolla() ? 'paiva' : 'yo'),
   alue: v => { if (!v) S.alueet = []; else if (v === 'koko') S.alueet = S.alueet.includes('koko') ? [] : ['koko']; else { const a = S.alueet.filter(x => x !== 'koko'); S.alueet = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; } muista(); piirra(); },
+  taso: v => { S.taso = S.taso === v ? '' : v; muista(); piirra(); },
+  elementti: v => { S.el = S.el === v ? '' : v; muista(); piirra(); },
   luo: () => { luo(); mene('esi'); },
   sekoita: () => { const o = S.ohjelma; if (!o.T) { o.T = pituus(o); o.n = o.idt.length; } luo(o.idt); muista(); piirra(); scrollTo({ top: 0, behavior: 'smooth' }); },
   'poista-asento': v => { const o = S.ohjelma, vanha = JSON.stringify(o), a = ohjelma()[v]; o.idt = ohjelma().map(x => x.id).filter(x => x !== a.id); o.muokattu = true; muista(); piirra(); ilmoita(a.nimi + ' poistettiin', () => { S.ohjelma = JSON.parse(vanha); muista(); piirra(); }); },
   vaihda: v => vaihtoIkkuna(+v),
   'vaihda-tahan': (v, b) => { const o = S.ohjelma; const uusi = pituudelle([hae(v)], pituus(o) * 60)[0]; o.idt = ohjelma().map(x => x.id); o.idt[+b.dataset.i] = v; o.kestot = { ...o.kestot, [v]: uusi.min }; o.muokattu = true; muista(); ikkuna.close(); piirra(); },
-  tallenna: () => { if (S.sivu === 'loppu') S.ohjelma = { idt: S.loppu.idt, kestot: S.loppu.kestot || {}, alueet: S.loppu.alueet, nimi: S.loppu.nimi }; tallennusIkkuna(); },
+  tallenna: () => { if (S.sivu === 'loppu') S.ohjelma = { idt: S.loppu.idt, kestot: S.loppu.kestot || {}, ...rajaus(S.loppu), nimi: S.loppu.nimi }; tallennusIkkuna(); },
   nimiehdotus: v => { $('#t-nimi').value = v; },
-  'tallenna-nimella': () => { const nimi = $('#t-nimi').value.trim() || 'Oma harjoitus', o = S.ohjelma; o.nimi = nimi; pane('h-' + uid(), { laji: 'harjoitus', nimi, idt: ohjelma().map(a => a.id), kestot: pidot(ohjelma()), alueet: o.alueet, luotu: Date.now(), suosikki: false }); muista(); ikkuna.close(); piirra(); ilmoita('Harjoitus tallennettiin'); },
+  'tallenna-nimella': () => { const nimi = $('#t-nimi').value.trim() || 'Oma harjoitus', o = S.ohjelma; o.nimi = nimi; pane('h-' + uid(), { laji: 'harjoitus', nimi, idt: ohjelma().map(a => a.id), kestot: pidot(ohjelma()), ...rajaus(o), luotu: Date.now(), suosikki: false }); muista(); ikkuna.close(); piirra(); ilmoita('Harjoitus tallennettiin'); },
   suosikki: v => { const x = V.tiedot[v]; pane(v, { ...x, suosikki: !x.suosikki }); piirra(); },
   poista: v => { const x = V.tiedot[v]; pane(v, null); piirra(); ilmoita('Harjoitus poistettiin', () => { pane(v, x); piirra(); }); },
-  avaa: v => { const x = V.tiedot[v]; S.ohjelma = { idt: x.idt, kestot: x.kestot || {}, alueet: x.alueet || [], nimi: x.nimi }; mene('esi'); },
+  avaa: v => { const x = V.tiedot[v]; S.ohjelma = { idt: x.idt, kestot: x.kestot || {}, ...rajaus(x), nimi: x.nimi }; mene('esi'); },
   valilehti: v => { S.valilehti = v; muista(); piirra(); },
   tyhjenna: () => { S.suodin = { alue: '', el: '', mer: '' }; muista(); piirra(); },
   kortti: v => korttiIkkuna(hae(v)),
   sulje: () => ikkuna.close(),
-  muokkaa: v => { const a = v && hae(v); luonnos = a ? { ...JSON.parse(JSON.stringify(a)), elt: [...elementit(a)] } : { nimi: '', kuva: 'makaava-perhonen', ensi: [], toissi: [], mer: [], elt: [], puolet: false, min: 6 }; lomake(); },
+  muokkaa: v => { const a = v && hae(v); luonnos = a ? { ...JSON.parse(JSON.stringify(a)), elt: [...elementit(a)] } : { nimi: '', kuva: 'makaava-perhonen', ensi: [], toissi: [], mer: [], elt: [], taso: '', puolet: false, min: 6 }; lomake(); },
   'lomake-valinta': (v, b) => { const k = b.dataset.k, d = luonnos; d[k] = d[k].includes(v) ? d[k].filter(x => x !== v) : [...d[k], v]; d.toissi = d.toissi.filter(x => !d.ensi.includes(x)); lomake(); },
+  'lomake-taso': v => { luonnos.taso = v; lomake(); },
   'lomake-kesto': v => { const p = String(v)[0] === 'p'; if (p !== luonnos.puolet) { delete luonnos.max; delete luonnos.pitka; } luonnos.puolet = p; luonnos.min = +String(v).replace('p', ''); lomake(); },
   'lomake-talleta': () => {
-    const d = luonnos; d.nimi = d.nimi.trim(); const puuttuu = [!d.nimi && 'nimi', !d.ensi.length && 'ensisijainen alue', !d.mer.length && 'meridiaani', !d.elt.length && 'elementti'].filter(Boolean);
+    const d = luonnos; d.nimi = d.nimi.trim(); const puuttuu = [!d.nimi && 'nimi', !d.ensi.length && 'ensisijainen alue', !d.mer.length && 'meridiaani', !d.elt.length && 'elementti', !TASOT[d.taso] && 'haastavuus'].filter(Boolean);
     if (puuttuu.length) { $('#l-virhe').textContent = 'Lisää vielä: ' + puuttuu.join(', ') + '.'; return; }
     const id = d.id || uid(), pohja = PERUSASENNOT.find(p => p.id === d.kuva);
-    pane('a-' + id, { laji: 'asento', luotu: Date.now(), a: { nimi: d.nimi, kuva: d.kuva, ensi: d.ensi, toissi: d.toissi, mer: d.mer, el: d.elt[0], elt: d.elt, puolet: d.puolet, min: d.min, max: Math.max(d.min, d.max || (d.puolet ? d.min : PISIN)), ...(d.pitka ? { pitka: d.pitka } : {}), jarj: d.jarj ?? pohja.jarj, suku: d.suku ?? id, liike: d.liike ?? pohja.liike } });
+    pane('a-' + id, { laji: 'asento', luotu: Date.now(), a: { nimi: d.nimi, kuva: d.kuva, ensi: d.ensi, toissi: d.toissi, mer: d.mer, el: d.elt[0], elt: d.elt, taso: d.taso, puolet: d.puolet, min: d.min, max: Math.max(d.min, d.max || (d.puolet ? d.min : PISIN)), ...(d.pitka ? { pitka: d.pitka } : {}), jarj: d.jarj ?? pohja.jarj, suku: d.suku ?? id, liike: d.liike ?? pohja.liike } });
     ikkuna.close(); piirra(); ilmoita('Kortti tallennettiin');
   },
   'lomake-poista': () => { const k = 'a-' + luonnos.id, x = V.tiedot[k]; pane(k, null); ikkuna.close(); piirra(); ilmoita('Muutos tehtiin', () => { pane(k, x); piirra(); }); },
-  aloita: () => { const l = ohjelma(); S.ajo = { t: Kello.uusi(vaiheet(l)), asennot: l, alueet: S.ohjelma.alueet, nimi: S.ohjelma.nimi }; S.sanoma = ''; mene('ajo'); },
+  aloita: () => { const l = ohjelma(); S.ajo = { t: Kello.uusi(vaiheet(l)), asennot: l, ...rajaus(S.ohjelma), nimi: S.ohjelma.nimi }; S.sanoma = ''; mene('ajo'); },
   'takaisin-ajoon': () => mene('ajo'),
   toisto: () => { herataAani(); const t = S.ajo.t, nyt = Date.now(), alku = !t.k && !t.ennen && t.alku == null; if (t.alku == null) { Kello.kaynnista(t, nyt); valvo(true); if (alku) merkki(t.v[0]); } else { Kello.pysayta(t, nyt); valvo(false); } if (t.valmis) return paata(); muista(); piirra(); },
   seuraava: () => ohjaa(Kello.seuraava), edellinen: () => ohjaa(Kello.edellinen), ohita: () => ohjaa(Kello.ohita),

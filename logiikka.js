@@ -32,6 +32,11 @@ function vaiheet(lista) {
 const kesto = lista => vaiheet(lista).reduce((x, v) => x + v.s, 0);
 const osuma = (a, al) => a.ensi.some(x => al.includes(x)) ? 2 : a.toissi.some(x => al.includes(x)) ? 1 : 0;
 
+// Taso: aloittelija saa vain helpot asennot, edistynyt myös omansa ja kokenut kaikki. Tyhjä taso = ei rajausta.
+const TASOJARJESTYS = ['aloittelija', 'edistynyt', 'kokenut'], porras = a => Math.max(0, TASOJARJESTYS.indexOf(a.taso));
+const tasolle = (l, taso) => taso ? l.filter(a => porras(a) <= TASOJARJESTYS.indexOf(taso)) : l;
+const onElementti = (a, el) => (a.elt || [a.el]).includes(el);
+
 // Lyhin ja pisin mahdollinen harjoitus n asennolla, kun pitoja pidennetään ylärajoihinsa
 function rajat(kaikki, n) {
   const v = (n - 1) * (LEPO + SIIRTYMA), sum = (f, k) => kaikki.map(f).sort((a, b) => k * (a - b)).slice(0, n).reduce((a, b) => a + b, 0);
@@ -41,13 +46,20 @@ function sopivatMaarat(kaikki, sek) {
   kaikki = pituudelle(kaikki, sek);
   return [1, 2, 3, 4, 5, 6, 7, 8].filter(n => { const [a, b] = rajat(kaikki, n); return n <= kaikki.length && sek >= a && sek <= b; });
 }
-// Pienempi = parempi. Kesto painaa eniten, sitten kohdealue, sitten monipuolisuus.
-function hinta(l, tavoite, alueet) {
+// Pienempi = parempi. Kesto painaa eniten, sitten elementti ja kohdealue, sitten monipuolisuus.
+function hinta(l, tavoite, alueet, taso = '', el = '') {
   const puuttuu = (tavoite - l.reduce((x, a) => x + osuus(a), (l.length - 1) * (LEPO + SIIRTYMA))) / 60;
   const kevyt = l.reduce((x, a) => x + (SYVAT.includes(a.id) ? 0 : vara(a) * kerroin(a)), 0), kaikkiVara = l.reduce((x, a) => x + vara(a) * kerroin(a), 0);
   let lisa = Math.min(kaikkiVara, Math.max(0, Math.floor(puuttuu)));
   if (lisa % 2 && !l.some(a => !a.puolet && vara(a))) lisa--;
   let h = Math.abs(puuttuu - lisa) * 3 + Math.min(lisa, kevyt) * .25 + Math.max(0, lisa - kevyt) * 1.2;
+  if (taso || el) h += Math.max(0, Math.abs(puuttuu - lisa) - 1) * 9;     // toivottu kesto menee elementin ja tason tavoitteiden edelle
+  if (el) l.forEach(a => h += onElementti(a, el) ? (a.el === el ? 0 : .5) : 6);   // muu elementti kelpaa vain, kun aika ei muuten täyty
+  const oma = TASOJARJESTYS.indexOf(taso);
+  if (oma > 0) {                                                       // mukana aina oman tason asento ja noin puolet aloittelijan asentoja vaativampia
+    if (!l.some(a => porras(a) === oma)) h += 40;
+    h += Math.max(0, Math.ceil(l.length / 2) - l.filter(a => porras(a) > 0).length) * 2;
+  }
   const kohde = alueet.filter(x => x !== 'koko'), laske = k => new Set(l.map(k)).size;
   h += (l.length - laske(a => a.suku)) * 4;
   h += l.filter(a => osuus(a) > 600).length * PITKAN_HINTA;            // yli 10 minuutin asento täyttäisi muuten lähes jokaisen pitkän harjoituksen
@@ -58,7 +70,7 @@ function hinta(l, tavoite, alueet) {
   } else {
     const w = alueet.includes('koko') ? 1 : .4;
     h += (l.length - new Set(l.flatMap(a => a.ensi)).size) * w * 1.2;
-    h += Math.max(0, Math.min(5, l.length) - laske(a => a.el)) * w * .7;
+    if (!el) h += Math.max(0, Math.min(5, l.length) - laske(a => a.el)) * w * .7;
     h += Math.max(0, Math.min(5, l.length) - laske(a => a.liike)) * w * .7;
   }
   return h;
@@ -77,12 +89,12 @@ function venyta(l, tavoite) {
   }
   return l;
 }
-function muodosta(kaikki, { sek, n, alueet, valta = [] }, rnd = Math.random) {
-  kaikki = pituudelle(kaikki, sek); n = Math.min(n, kaikki.length, 8); const tavoite = tavoiterunko(sek, n);
+function muodosta(kaikki, { sek, n, alueet, taso = '', el = '', valta = [] }, rnd = Math.random) {
+  kaikki = pituudelle(tasolle(kaikki, taso), sek); n = Math.min(n, kaikki.length, 8); const tavoite = tavoiterunko(sek, n);
   const sekoita = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
   // valta = edellisen harjoituksen asennot, joita vältetään hieman jotta sekoitus tuntuu sekoitukselta
   const onni = new Map(kaikki.map(a => [a.id, rnd() * 1.6 + (valta.includes(a.id) ? .8 : 0)]));
-  const arvo = l => hinta(l, tavoite, alueet) + l.reduce((x, a) => x + onni.get(a.id), 0);
+  const arvo = l => hinta(l, tavoite, alueet, taso, el) + l.reduce((x, a) => x + onni.get(a.id), 0);
   let paras = null, ph = 1e9;
   for (let k = 0; k < 14; k++) {
     const pakka = sekoita(kaikki); let l = pakka.slice(0, n), muut = pakka.slice(n), h = arvo(l), jatka = true;
@@ -127,4 +139,4 @@ const Kello = {
   edellinen(t, nyt) { Kello.siirry(t, t.k - 1, nyt); },
   ohita(t, nyt) { const i = t.v[t.k].i, k = t.v.findIndex((v, x) => x > t.k && v.t === 'siirtyma' && v.i > i); Kello.siirry(t, k < 0 ? t.v.length : k, nyt); }
 };
-if (typeof module !== 'undefined') module.exports = { ylaraja, pituudelle, sallittu, vaiheet, kesto, rajat, sopivatMaarat, muodosta, hinta, osuus, osuma, Kello };
+if (typeof module !== 'undefined') module.exports = { tasolle, onElementti, porras, ylaraja, pituudelle, sallittu, vaiheet, kesto, rajat, sopivatMaarat, muodosta, hinta, osuus, osuma, Kello };

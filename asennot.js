@@ -6,6 +6,12 @@ const ALUEET = {
 };
 const ELEMENTIT = ['Puu', 'Tuli', 'Maa', 'Metalli', 'Vesi'];
 const MERIDIAANIT = ['Maksa', 'Sappirakko', 'Sydän', 'Ohutsuoli', 'Perna', 'Mahalaukku', 'Keuhkot', 'Paksusuoli', 'Munuaiset', 'Virtsarakko'];
+// Haastavuus: käyttäjän hyväksymä jako. Listoilla mainitsemattomat sopivat aloittelijalle.
+const TASOT = { aloittelija: 'Aloittelija', edistynyt: 'Edistynyt', kokenut: 'Kokenut' };
+const VAATIVAT = {
+  edistynyt: ['nelio', 'peura', 'puolikas-satula', 'kissan-hanta', 'sateenkaari', 'hartia-avaus', 'neulansilma-kierrolla', 'kyykky', 'eturoikunta', 'nukkuva-joutsen', 'sammakko', 'hylje'],
+  kokenut: ['lohikaarme', 'kengannauha', 'satula', 'etana']
+};
 const PERUSASENNOT = [
   // Tunnukset pysyvät samoina, vaikka nimi vaihtuu: tallennetut harjoitukset viittaavat niihin.
   // id, nimi, ensisijaiset, toissijaiset, meridiaanit, elementit (pääelementti ensin), puolet, min, jarj, suku, liike, max (pisin pito harjoituksessa), pitka (alk = harjoituksen pituus minuutteina, josta alkaen pito on min)
@@ -50,4 +56,4 @@ const PERUSASENNOT = [
   ['yhden-jalan-kierto', 'Yhden jalan kierto selin', 'selka lonkat', 'kyljet etu alaselka', 'Virtsarakko Munuaiset Mahalaukku Perna Keuhkot', 'Vesi Maa Metalli', 1, 3, 93, 'kierto', 'kierto', 5],
   ['eturoikunta', 'Eturoikunta', 'taka selka', 'alaselka', 'Virtsarakko Munuaiset', 'Vesi', 0, 4, 34, 'eturoikunta', 'eteen', 4]
 ].map(r => ({ id: r[0], nimi: r[1], kuva: r[0], ensi: r[2].split(' '), toissi: r[3].split(' '), mer: r[4].split(' '),
-  el: r[5].split(' ')[0], elt: r[5].split(' '), puolet: !!r[6], min: r[7], jarj: r[8], suku: r[9], liike: r[10], max: r[11] || (r[6] ? r[7] : 8), ...(r[12] ? { pitka: r[12] } : {}) }));
+  el: r[5].split(' ')[0], elt: r[5].split(' '), puolet: !!r[6], min: r[7], jarj: r[8], suku: r[9], liike: r[10], taso: Object.keys(VAATIVAT).find(t => VAATIVAT[t].includes(r[0])) || 'aloittelija', max: r[11] || (r[6] ? r[7] : 8), ...(r[12] ? { pitka: r[12] } : {}) }));
