@@ -12,6 +12,32 @@ function loppurentoutus(runko) {
 const kokonais = runko => { const l = loppurentoutus(runko); return runko + (l ? SIIRTYMA + l : 0); };
 const PITKAN_HINTA = .5;
 const PISIN = 8, SYVAT = ['satula', 'hylje', 'etana', 'sammakko', 'sulava-sydan'];   // syviä pitoja pidennetään viimeisenä
+// Vastaliikkeet pitävät harjoituksen tasapainossa. Avauksen jälkeen tullaan heti vastakkaiseen suuntaan:
+//   lonkkien aukikierto -> sisäkierto, rinnan ja hartioiden avaus -> hartioiden vastaliike, eteentaivutus <-> taaksetaivutus.
+// Lonkkia avaavia asentoja on enintään kaksi, vähintään 90 minuutin harjoituksessa kolme.
+const AUKI = 1, SISAAN = 2, RINTA = 4, RINTAVASTA = 8, ETEEN = 16, TAAKSE = 32, KEVYT_ETEEN = 64;
+const SUUNNAT = {
+  [AUKI]: ['perhonen', 'sudenkorento', 'nukkuva-joutsen', 'kengannauha', 'nelio', 'sammakko', 'onnellinen-vauva', 'puolikas-vauva', 'makaava-perhonen', 'neulansilma', 'neulansilma-kierrolla', 'peura', 'kyykky'],
+  [SISAAN]: ['suoran-jalan-kierto', 'yhden-jalan-kierto'],
+  [RINTA]: ['sydamen-avaus', 'avoin-siipi', 'tuettu-kala', 'sulava-sydan'],
+  [RINTAVASTA]: ['kotkan-kadet', 'hartia-avaus', 'neulansilma-kierrolla'],
+  [ETEEN]: ['toukka', 'puolikas-perhonen', 'eturoikunta', 'etana'],
+  [TAAKSE]: ['sfinksi', 'hylje', 'satula', 'puolikas-satula', 'tuettu-silta'],
+  [KEVYT_ETEEN]: ['lapsen-asento']                                   // kelpaa taaksetaivutuksen vastaliikkeeksi, mutta ei itse vaadi vastaliikettä
+};
+const liput = a => {
+  const l = Object.entries(SUUNNAT).reduce((x, [k, v]) => x + (v.includes(a.id) ? +k : 0), 0);
+  const perus = typeof PERUSASENNOT !== 'undefined' && PERUSASENNOT.some(p => p.id === a.id);
+  return l || (a.oma && !perus && a.ensi.includes('lonkat') && a.liike === 'lonkka' ? AUKI : 0);
+};
+const lippu = a => a.lippu ?? liput(a), on = (a, l) => (lippu(a) & l) > 0;
+const avaavia = sek => sek >= 90 * 60 ? 3 : 2;
+// Kuinka monta vastaliikettä valitusta joukosta puuttuu
+function puuttuvat(l) {
+  if (l.length < 2) return 0;
+  const m = l.reduce((x, a) => x | lippu(a), 0), k = (jos, vasta) => (m & jos) && !(m & vasta) ? 1 : 0;
+  return k(AUKI, SISAAN) + k(RINTA, RINTAVASTA) + k(ETEEN, TAAKSE | RINTA) + k(TAAKSE, ETEEN | KEVYT_ETEEN);
+}
 // Pidennysvara minuutteina yhtä pitoa kohti. Kortin oma yläraja (max) ratkaisee; molempien puolten pidossa minuutti vie kaksi.
 const ylaraja = a => a.max || (a.puolet ? a.min : PISIN);
 const vara = a => Math.max(0, ylaraja(a) - a.min), kerroin = a => a.puolet ? 2 : 1;
@@ -22,6 +48,8 @@ const sallittu = a => Math.max(ylaraja(a), a.pitka?.min || 0);     // pisin aika
 function valiliikkeet(lista, liikkeet) {
   const kerrat = {}, tulos = [], ka = (l, k) => l.length ? l.reduce((x, y) => x + (k[y] || 0), 0) / l.length : 0;
   lista.slice(0, -1).forEach(a => {
+    // avaavan lonkka-asennon jälkeen lepuutetaan aina Palauttavassa asennossa
+    if (on(a, AUKI) && liikkeet.some(q => q.id === 'palauttava')) { kerrat.palauttava = (kerrat.palauttava || 0) + 1; tulos.push('palauttava'); return; }
     const p = q => ka(a.ensi, q.alueet) + .25 * ka(a.toissi, q.alueet) - .6 * (kerrat[q.id] || 0) - (tulos.at(-1) === q.id ? 9 : 0);
     const paras = [...liikkeet].sort((x, y) => p(y) - p(x))[0]; kerrat[paras.id] = (kerrat[paras.id] || 0) + 1; tulos.push(paras.id);
   });
@@ -57,13 +85,16 @@ function sopivatMaarat(kaikki, sek) {
   return [1, 2, 3, 4, 5, 6, 7, 8].filter(n => { const [a, b] = rajat(kaikki, n); return n <= kaikki.length && sek >= a && sek <= b; });
 }
 // Pienempi = parempi. Kesto painaa eniten, sitten elementti ja kohdealue, sitten monipuolisuus.
-function hinta(l, tavoite, alueet, taso = '', el = '') {
+function hinta(l, tavoite, alueet, taso = '', el = '', sek = 0) {
   const puuttuu = (tavoite - l.reduce((x, a) => x + osuus(a), (l.length - 1) * (LEPO + SIIRTYMA))) / 60;
   const kevyt = l.reduce((x, a) => x + (SYVAT.includes(a.id) ? 0 : vara(a) * kerroin(a)), 0), kaikkiVara = l.reduce((x, a) => x + vara(a) * kerroin(a), 0);
   let lisa = Math.min(kaikkiVara, Math.max(0, Math.floor(puuttuu)));
   if (lisa % 2 && !l.some(a => !a.puolet && vara(a))) lisa--;
-  let h = Math.abs(puuttuu - lisa) * 3 + Math.min(lisa, kevyt) * .25 + Math.max(0, lisa - kevyt) * 1.2;
-  if (taso || el) h += Math.max(0, Math.abs(puuttuu - lisa) - 1) * 9;     // toivottu kesto menee elementin ja tason tavoitteiden edelle
+  const maara = k => l.reduce((x, a) => x + (on(a, k) ? 1 : 0), 0), auki = maara(AUKI);
+  let h = Math.max(0, auki - avaavia(sek)) * 90 + puuttuvat(l) * 60 + Math.max(0, auki - 2) * 2 + Math.max(0, maara(RINTA) - 2 * maara(RINTAVASTA)) * 2;
+  if (alueet.includes('lonkat') && l.length > 3) h += Math.max(0, 2 - auki) * 2;   // lonkkaharjoituksessa mielellään juuri kaksi
+  h += Math.abs(puuttuu - lisa) * 3 + Math.min(lisa, kevyt) * .25 + Math.max(0, lisa - kevyt) * 1.2;
+  h += Math.max(0, Math.abs(puuttuu - lisa) - 1) * 9;     // toivottu kesto menee elementin ja tason tavoitteiden edelle
   if (el) l.forEach(a => h += onElementti(a, el) ? (a.el === el ? 0 : .5) : 6);   // muu elementti kelpaa vain, kun aika ei muuten täyty
   const oma = TASOJARJESTYS.indexOf(taso);
   if (oma > 0) {                                                       // mukana aina oman tason asento ja noin puolet aloittelijan asentoja vaativampia
@@ -100,11 +131,11 @@ function venyta(l, tavoite) {
   return l;
 }
 function muodosta(kaikki, { sek, n, alueet, taso = '', el = '', valta = [] }, rnd = Math.random) {
-  kaikki = pituudelle(tasolle(kaikki, taso), sek); n = Math.min(n, kaikki.length, 8); const tavoite = tavoiterunko(sek, n);
+  kaikki = pituudelle(tasolle(kaikki, taso), sek).map(a => ({ ...a, lippu: liput(a) })); n = Math.min(n, kaikki.length, 8); const tavoite = tavoiterunko(sek, n);
   const sekoita = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
   // valta = edellisen harjoituksen asennot, joita vältetään hieman jotta sekoitus tuntuu sekoitukselta
   const onni = new Map(kaikki.map(a => [a.id, rnd() * 1.6 + (valta.includes(a.id) ? .8 : 0)]));
-  const arvo = l => hinta(l, tavoite, alueet, taso, el) + l.reduce((x, a) => x + onni.get(a.id), 0);
+  const arvo = l => hinta(l, tavoite, alueet, taso, el, sek) + l.reduce((x, a) => x + onni.get(a.id), 0);
   let paras = null, ph = 1e9;
   for (let k = 0; k < 14; k++) {
     const pakka = sekoita(kaikki); let l = pakka.slice(0, n), muut = pakka.slice(n), h = arvo(l), jatka = true;
@@ -118,7 +149,37 @@ function muodosta(kaikki, { sek, n, alueet, taso = '', el = '', valta = [] }, rn
     h += rnd() * 1.2;                                              // vaihtelua yhtä hyvien välille
     if (h < ph) { ph = h; paras = l; }
   }
-  return venyta(paras, tavoite).sort((a, b) => a.jarj - b.jarj);
+  return jarjestys(venyta(paras, tavoite)).map(({ lippu, ...a }) => a);
+}
+// Paras järjestys: vastaliike heti avauksen perään, muuten asennot omilla luontevilla paikoillaan (jarj).
+function jarjestys(l) {
+  l = [...l].sort((a, b) => a.jarj - b.jarj);
+  const n = l.length, L = l.map(lippu), taysi = (1 << n) - 1, muisti = new Map(); if (n < 2) return l;
+  // ed = edellinen, se = seuraava (-1 lopussa), jaa = vielä sijoittamattomien liput seuraavan jälkeen, edv = edellistä edeltävän liput
+  const jaljella = s => l.reduce((x, a, i) => s >> i & 1 ? x : x | L[i], 0);
+  function paras(s, ed, eded) {
+    if (s === taysi) return [siirto(L[ed], 0, 0, eded < 0 ? 0 : L[eded]), null];
+    const avain = s * 81 + (ed + 1) * 9 + eded + 1; if (muisti.has(avain)) return muisti.get(avain);
+    let p = [1e9, null];
+    for (let i = 0; i < n; i++) if (!(s >> i & 1)) {
+      let h = 0; for (let j = 0; j < i; j++) if (!(s >> j & 1)) h += 1 + (l[i].jarj - l[j].jarj) / 15;
+      if (ed >= 0) h += siirto(L[ed], L[i], jaljella(s), eded < 0 ? 0 : L[eded]);
+      h += paras(s | 1 << i, i, ed)[0]; if (h < p[0]) p = [h, i];
+    }
+    muisti.set(avain, p); return p;
+  }
+  const u = []; for (let s = 0, ed = -1, eded = -1; s !== taysi;) { const i = paras(s, ed, eded)[1]; u.push(l[i]); s |= 1 << i; eded = ed; ed = i; }
+  return u;
+}
+// Hinta siitä, että asentoa ed seuraa se. jaa = kaikkien vielä tulevien liput (se mukana), eded = edeltävän liput.
+function siirto(ed, se, jaa, eded = 0) {
+  jaa |= se; let h = 0;
+  if (ed & AUKI && !(jaa & AUKI) && !(se & SISAAN)) h += 100;
+  if (ed & RINTA && !(jaa & RINTA) && !(se & RINTAVASTA)) h += 100;
+  const et = ETEEN | KEVYT_ETEEN;
+  if (ed & ETEEN && !(jaa & ETEEN) && !(se & (TAAKSE | RINTA))) h += eded & TAAKSE ? 4 : 100;
+  if (ed & TAAKSE && !(jaa & TAAKSE) && !(se & et)) h += eded & et ? 0 : 100;
+  return h;
 }
 
 // Vaihdettavan asennon pito sovitetaan mahdollisimman lähelle vanhan asennon viemää aikaa, kortin omissa rajoissa
@@ -155,4 +216,4 @@ const Kello = {
   edellinen(t, nyt) { Kello.siirry(t, t.k - 1, nyt); },
   ohita(t, nyt) { const i = t.v[t.k].i, k = t.v.findIndex((v, x) => x > t.k && v.t === 'siirtyma' && v.i > i); Kello.siirry(t, k < 0 ? t.v.length : k, nyt); }
 };
-if (typeof module !== 'undefined') module.exports = { valiliikkeet, sovita, tasolle, onElementti, porras, ylaraja, pituudelle, sallittu, vaiheet, kesto, rajat, sopivatMaarat, muodosta, hinta, osuus, osuma, Kello };
+if (typeof module !== 'undefined') module.exports = { liput, puuttuvat, avaavia, jarjestys, valiliikkeet, sovita, tasolle, onElementti, porras, ylaraja, pituudelle, sallittu, vaiheet, kesto, rajat, sopivatMaarat, muodosta, hinta, osuus, osuma, Kello };
