@@ -115,8 +115,9 @@ function vinkki() {
 }
 const pala = (t, v, teksti, on, id) => `<button class="pala" id="${id}" data-t="${t}" data-v="${v}" aria-pressed="${!!on}">${teksti}</button>`;
 const KESTOT = [15, 20, 30, 45, 60, 75, 90];
+const tunnus = () => `<span>Yinilä</span><svg class="koriste" viewBox="0 0 150 28" aria-hidden="true"><path stroke="none" d="M0 24Q34 21.500 47 22.300A1.700 1.700 0 0 1 47 25.700Q34 26.500 0 24ZM150 24Q116 21.500 103 22.300A1.700 1.700 0 0 0 103 25.700Q116 26.500 150 24Z"/>${LOOTUS}</svg>`;   // nimi ja lootuskoriste kuvan päälle, sama etusivulla ja lopetusnäkymässä
 const nakymat = {
-  etu: () => `<div class="etu"><div class="kuvitus"><img src="${kuvat()}etusivu.webp" alt="" width="1200" height="650"><h1><span>Yinilä</span><svg class="koriste" viewBox="0 0 150 28" aria-hidden="true"><path stroke="none" d="M0 24Q34 21.500 47 22.300A1.700 1.700 0 0 1 47 25.700Q34 26.500 0 24ZM150 24Q116 21.500 103 22.300A1.700 1.700 0 0 0 103 25.700Q116 26.500 150 24Z"/>${LOOTUS}</svg></h1>${kytkin()}</div>
+  etu: () => `<div class="etu"><div class="kuvitus"><img src="${kuvat()}etusivu.webp" alt="" width="1200" height="650"><h1>${tunnus()}</h1>${kytkin()}</div>
   <div class="valinnat">
     ${S.ajo ? `<div class="huomio rivi vali"><span>Harjoitus on kesken</span><button class="linkki" data-t="takaisin-ajoon">Jatka harjoitusta</button></div>` : ''}
     <fieldset class="kesto"><legend>Kesto</legend><div class="palat">${KESTOT.map(m => pala('kesto', m, m + ' min', S.T === m, 'k' + m)).join('')}
@@ -187,7 +188,7 @@ const nakymat = {
   },
 
   loppu: () => { const x = S.loppu; if (!x) { S.sivu = 'etu'; return nakymat.etu(); }
-    return `<div class="etu"><div class="kuvitus"><img src="${kuvat()}etusivu.webp" alt=""></div><div class="valinnat"><h1>Harjoitus on päättynyt</h1><p>Kiitä kehoasi ja anna itsellesi vielä hetki aikaa.</p>
+    return `<div class="etu"><div class="kuvitus"><img src="${kuvat()}etusivu.webp" alt="" width="1200" height="650"><h1 aria-hidden="true">${tunnus()}</h1></div><div class="valinnat"><h1>Harjoitus on päättynyt</h1><p>Kiitä kehoasi ja anna itsellesi vielä hetki aikaa.</p>
     <dl><div><dt>Kokonaiskesto</dt><dd>${Math.floor(x.sek / 60)} min ${x.sek % 60} s</dd></div><div><dt>Asentoja</dt><dd>${x.tehty}</dd></div><div><dt>Harjoitus</dt><dd>${esc(kuvaus(x))}</dd></div></dl>
     <button class="paa" data-t="sivu" data-v="etu">Valmis</button><button class="sivu" data-t="tallenna">Tallenna harjoitus</button></div></div>`; }
 };
