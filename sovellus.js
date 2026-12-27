@@ -103,7 +103,7 @@ const ohjelma = () => asennoiksi(S.ohjelma);
 // Harjoituksen toivottu pituus; tallennetulla harjoituksella päätellään todellisesta kestosta
 const pituus = o => { if (o.T) return o.T; const t = Math.round(kesto(asennoiksi(o)) / 60); return KESTOT.find(k => Math.abs(k - t) <= 2) || t; };
 const RENTO = { nimi: 'Loppurentoutus' };
-function mene(sivu) { S.sivu = sivu; muista(); piirra(); scrollTo(0, 0); }
+function mene(sivu) { if (S.sivu === 'loppu' && sivu !== 'loppu') hiljenna(); S.sivu = sivu; muista(); piirra(); scrollTo(0, 0); }
 
 /* ---------- Näkymät ---------- */
 function vinkki() {
@@ -311,8 +311,11 @@ function vaiheAlkoi(ed) {
   const t = S.ajo.t, v = t.v[t.k]; sano(v.t === 'loppu' ? 'Loppurentoutus alkaa.' : v.t === 'pito' ? (ed?.t === 'puoli' ? 'Siirry toiselle puolelle.' : ed?.t === 'siirtyma' ? 'Aloitetaan seuraava asento.' : '') : '');
   opasta(v);
 }
+// Harjoituksen lopuksi soi kolme äänimerkkiä (0, 3 ja 6 s) ja vasta niiden jälkeen tulee lopetuslause. Näyttö pidetään päällä puheen loppuun.
+const LOPETUS = 'Harjoitus on päättynyt. Voit ottaa muutaman syvemmän hengityksen, liikutella sormia ja varpaita ja nousta sen jälkeen rauhallisesti omaan tahtiisi. Kiitos, kun annoit aikaa itsellesi. Nähdään seuraavassa harjoituksessa.', LOPETUSVIIVE = 9000;
 function paata() {
-  const { t, asennot, nimi } = S.ajo; valvo(false); hiljenna(); merkki(null); S.sanoma = '';
+  const { t, asennot, nimi } = S.ajo; hiljenna(); merkki(null); S.sanoma = '';
+  const sek = puhutaan() && PUHE[LOPETUS]?.[0]; if (sek) { puheT = setTimeout(() => puhu(LOPETUS), LOPETUSVIIVE); setTimeout(() => { if (S.ajo?.t.alku == null) valvo(false); }, LOPETUSVIIVE + sek * 1000 + 1000); } else valvo(false);
   S.loppu = { laji: 'tehty', luotu: Date.now(), nimi: nimi || '', idt: asennot.map(a => a.id), kestot: pidot(asennot), ...rajaus(S.ajo), sek: Math.round(t.aika / 1000), tehty: t.tehdyt.length };
   if (t.tehdyt.length) pane('t-' + uid(), S.loppu);
   S.ajo = null; mene('loppu');
