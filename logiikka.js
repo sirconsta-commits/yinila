@@ -191,7 +191,9 @@ function sovita(a, vanha) {
 // Aikaleimoihin perustuva kello. tila = {v, k, ennen, alku, tehty}; alku=null kun pysäytetty.
 const Kello = {
   uusi: v => ({ v, k: 0, ennen: 0, alku: null, aika: 0, tehdyt: [], valmis: false }),
-  kulunut: (t, nyt) => t.ennen + (t.alku == null ? 0 : nyt - t.alku),
+  // alku voi olla tulevaisuudessa: aika lähtee käyntiin vasta, kun äänimerkki ja puhe ovat päättyneet
+  kulunut: (t, nyt) => t.ennen + (t.alku == null ? 0 : Math.max(0, nyt - t.alku)),
+  odottaa: (t, nyt) => t.alku != null && nyt < t.alku,
   // Kuluttaa kuluneen ajan vaiheisiin; palauttaa ylitettyjen vaiheiden listan.
   paivita(t, nyt) {
     const ohi = [];
@@ -207,9 +209,9 @@ const Kello = {
   },
   merkitse(t) { const v = t.v[t.k]; if (v.loppu && !t.tehdyt.includes(v.i)) t.tehdyt.push(v.i); },
   kaynnista(t, nyt) { if (t.alku == null) t.alku = nyt; },
-  pysayta(t, nyt) { Kello.paivita(t, nyt); if (t.alku != null) { t.ennen += nyt - t.alku; t.alku = null; } },
+  pysayta(t, nyt) { Kello.paivita(t, nyt); if (t.alku != null) { t.opastamatta = Kello.odottaa(t, nyt); t.ennen = Kello.kulunut(t, nyt); t.alku = null; } },
   siirry(t, k, nyt) {                                              // käsin vaihto: laske toteutunut aika mukaan
-    t.aika += Kello.kulunut(t, nyt); t.ennen = 0; if (t.alku != null) t.alku = nyt;
+    t.aika += Kello.kulunut(t, nyt); t.ennen = 0; if (t.alku != null) t.alku = nyt; else t.opastamatta = true;   // tauolla vaihdettu vaihe opastetaan, kun ajastin jatkuu
     if (k >= t.v.length) { t.valmis = true; t.alku = null; } else t.k = Math.max(0, k);
   },
   seuraava(t, nyt) { Kello.merkitse(t); Kello.siirry(t, t.k + 1, nyt); },

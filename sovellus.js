@@ -9,7 +9,7 @@ const I = {
   etu: viiva('M12 4a8 8 0 1 0 8 8 6 6 0 0 1-8-8z'), kortit: viiva('M8 4h10a2 2 0 0 1 2 2v11M6 7h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z'),
   omat: viiva('M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'), kiinni: viiva('M6 6l12 12M18 6L6 18'),
   vaihda: viiva('M5 9h13l-4-4M19 15H6l4 4'), roska: viiva('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13'), toista: viiva('M8 5l11 7-11 7z'), tauko: viiva('M8 5v14M16 5v14'),
-  eteen: viiva('M6 6l8 6-8 6zM18 6v12'), taakse: viiva('M18 6l-8 6 8 6zM6 6v12'), aani: viiva('M5 10v4h3l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6'), hiljaa: viiva('M5 10v4h3l5 4V6L8 10zM17 10l4 4M21 10l-4 4'),
+  eteen: viiva('M6 6l8 6-8 6zM18 6v12'), taakse: viiva('M18 6l-8 6 8 6zM6 6v12'), aani: viiva('M5 10v4h3l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6'), hiljaa: viiva('M5 10v4h3l5 4V6L8 10zM17 10l4 4M21 10l-4 4'), puhe: viiva('M4 5h16v11h-9l-4 4v-4H4zM8 9.500h8M8 12.500h5'),
   kahva: '<svg viewBox="0 0 12 24" aria-hidden="true">' + [5, 12, 19].map(y => `<circle cx="2.500" cy="${y}" r="1.700"/><circle cx="9.500" cy="${y}" r="1.700"/>`).join('') + '</svg>',
   tahti: viiva('M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.500L4 9.7 9.6 9z')
 };
@@ -88,7 +88,7 @@ const elementit = a => a.elt || [a.el];                              // vanhoiss
 const kestoTeksti = a => a.puolet ? `${a.min} min / puoli` : `${a.min} min`;
 
 /* ---------- Tila ---------- */
-const S = Object.assign({ sivu: 'etu', T: 45, n: 5, alueet: [], taso: '', el: '', vali: 'lepo', suodin: { alue: '', el: '', mer: '' }, valilehti: 'tallennetut', aani: true, ohjelma: null, ajo: null, loppu: null }, lue('yin.tila', {}));
+const S = Object.assign({ sivu: 'etu', T: 45, n: 5, alueet: [], taso: '', el: '', vali: 'lepo', suodin: { alue: '', el: '', mer: '' }, valilehti: 'tallennetut', aani: true, puhe: true, ohjelma: null, ajo: null, loppu: null }, lue('yin.tila', {}));
 [S.ohjelma, S.ajo, S.loppu].forEach(oikaise);
 const muista = () => talleta('yin.tila', S);
 // kestot = harjoituskohtaiset pidennetyt pitoajat; kortin oma suositeltu kesto ei muutu
@@ -172,7 +172,7 @@ const nakymat = {
     const nimi = { puoli: 'Puolenvaihtolepo', lepo: 'Lepohetki', siirtyma: a === RENTO ? 'Siirtyminen loppurentoutukseen' : 'Siirtyminen seuraavaan asentoon', loppu: 'Loppurentoutus' }[v.t];
     const seur = !s ? 'Harjoituksen päätös' : { puoli: "Puolenvaihtolepo", lepo: s.liike ? liike(s.liike)?.nimi : "Lepohetki", siirtyma: "siirtyminen, " + (asennot[s.i] || RENTO).nimi, loppu: "Loppurentoutus" }[s.t] || (s.p ? `${asennot[s.i].nimi}, ${s.p.toLowerCase()}` : asennot[s.i].nimi);
     return `<section class="ajo ${tauko ? 'tauko' : ''}">
-      <div class="ylarivi"><button class="ikoni" id="aani" data-t="aani" aria-label="${S.aani ? 'Mykistä äänimerkit' : 'Ota äänimerkit käyttöön'}">${S.aani ? I.aani : I.hiljaa}</button><span class="himmea pieni">${a === RENTO ? 'Loppurentoutus' : `Asento ${v.i + 1} / ${asennot.length}`} · <span id="jaljella"></span> jäljellä</span><button class="ikoni" id="lopeta" data-t="lopeta" aria-label="Lopeta harjoitus">${I.kiinni}</button></div>
+      <div class="ylarivi"><button class="ikoni" id="aani" data-t="aani" aria-label="Äänet: ${AANET[aanitila()].toLowerCase()}. Vaihda.">${[I.puhe, I.aani, I.hiljaa][aanitila()]}</button><span class="himmea pieni">${a === RENTO ? 'Loppurentoutus' : `Asento ${v.i + 1} / ${asennot.length}`} · <span id="jaljella"></span> jäljellä</span><button class="ikoni" id="lopeta" data-t="lopeta" aria-label="Lopeta harjoitus">${I.kiinni}</button></div>
       <div class="eteneminen" aria-hidden="true">${[...new Set(t.v.map(x => x.i))].map(i => `<i style="flex:${t.v.filter(y => y.i === i).reduce((p, y) => p + y.s, 0)}"><b data-pala="${i}"></b></i>`).join('')}</div>
       <div class="keskus"><p class="sanoma" id="sanoma" aria-live="assertive">${esc(S.sanoma || '')}</p>
       ${tauko ? `<h1>${nimi}</h1>${v.t === 'siirtyma' && a !== RENTO ? `<p style="font-size:20px">${esc(a.nimi)}${a.puolet ? ', oikea puoli' : ''}</p>` : ''}<div class="kuu"><span class="aika" id="aika" role="timer"></span></div>`
@@ -267,6 +267,43 @@ function merkki(v) {
   if (!v) { kulho(196, .4); kulho(196, .35, 3); kulho(196, .3, 6); } else if (v.t === 'pito') { kulho(262, .35); } else kulho(196, .35);
   try { navigator.vibrate?.(v?.t === 'pito' ? [200, 120, 200] : 350); } catch {}
 }
+
+/* ---------- Ääniohjaus: puhelimen oma suomenkielinen puheääni, toimii myös ilman nettiyhteyttä ---------- */
+const AANET = ['Ääniohjaus ja äänimerkit', 'Vain äänimerkit', 'Äänet pois'], aanitila = () => !S.aani ? 2 : S.puhe ? 0 : 1;
+const puhuja = self.speechSynthesis; let lause = null, puheT = 0, puheAuki = false, puheHuomautus = false;
+function suomiaani() {                                               // null = laitteessa ei ole suomenkielistä ääntä, undefined = luettelo ei ole vielä latautunut
+  const l = puhuja.getVoices(); if (!l.length) return undefined;
+  const f = l.filter(v => /^fi([-_]|$)/i.test(v.lang)); return f.find(v => v.localService && /premium|enhanced|laadukas/i.test(v.name)) || f.find(v => v.localService) || f[0] || null;
+}
+const puhutaan = () => !!(S.aani && S.puhe && puhuja && self.SpeechSynthesisUtterance);
+function hiljenna() { clearTimeout(puheT); if (lause) { lause = null; try { puhuja.cancel(); } catch {} } }
+function puhu(teksti) {
+  if (!puhutaan()) return aikaKayntiin(); const v = suomiaani();
+  if (v === null) { if (!puheHuomautus) { puheHuomautus = true; ilmoita('Laitteesta ei löytynyt suomenkielistä puheääntä. Sen voi lisätä puhelimen asetuksista. Äänimerkit kuuluvat silti.'); } return aikaKayntiin(); }
+  try {
+    const u = lause = new SpeechSynthesisUtterance(teksti); u.lang = 'fi-FI'; if (v) u.voice = v; u.rate = .9; u.onend = u.onerror = () => { if (lause === u) { lause = null; aikaKayntiin(); } };
+    puhuja.resume(); puhuja.speak(u); puheAuki = true;
+  } catch { lause = null; aikaKayntiin(); }
+}
+function avaaPuhe() {                                                // iPhone sallii puheen vasta, kun se on kerran käynnistetty napin painalluksesta
+  if (puheAuki || !puhutaan()) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'fi-FI'; puhuja.speak(u); puheAuki = true; } catch {}
+}
+if (puhuja) puhuja.getVoices();                                      // käynnistää ääniluettelon latauksen
+// Vaiheen alussa soi aina ensin äänimerkki, ja puhe tulee vasta sen jälkeen, jotta se ei säikäytä
+const PUHEVIIVE = 3000;
+function sanottava(v) {
+  const a = S.ajo.asennot[v.i] || RENTO;
+  if (v.liike) return 'Seuraavaksi väliliike, ' + liike(v.liike).nimi + '.';
+  if (v.t === 'siirtyma' || v === S.ajo.t.v[0]) return a === RENTO ? 'Siirrytään loppurentoutukseen.' : 'Siirrytään asentoon ' + a.nimi + '.';
+  return v.t === 'lepo' || v.t === 'puoli' ? 'Voit nyt purkaa asennon lempeästi.' : '';
+}
+// Vaiheen aika lähtee vasta opastuksen jälkeen. Jos selain ei kerro puheen päättymistä, aika lähtee viimeistään arvioidun keston kuluttua.
+function aikaKayntiin() { const t = S.ajo?.t, nyt = Date.now(); if (t && Kello.odottaa(t, nyt)) { t.alku = nyt; muista(); if (S.sivu === 'ajo') aika(); } }
+function opasta(v) {
+  hiljenna(); merkki(v); const t = S.ajo.t, nyt = Date.now(), teksti = puhutaan() ? sanottava(v) : ''; t.opastamatta = false; if (!S.aani) return;
+  if (t.alku != null && Kello.kulunut(t, nyt) < 2000) { t.ennen = 0; t.alku = nyt + PUHEVIIVE + (teksti ? 4000 + teksti.length * 110 : 0); }
+  if (teksti) puheT = setTimeout(() => puhu(teksti), PUHEVIIVE);
+}
 async function valvo(paalla) {
   try { if (paalla && !lukko && document.visibilityState === 'visible') { lukko = await navigator.wakeLock.request('screen'); lukko.addEventListener('release', () => lukko = null); } else if (!paalla && lukko) { await lukko.release(); lukko = null; } }
   catch { if (paalla && !herata++) ilmoita('Pidä näyttö päällä puhelimen asetuksista, jotta äänimerkit kuuluvat.'); }
@@ -277,10 +314,10 @@ let sanomaT;
 function sano(t) { S.sanoma = t; clearTimeout(sanomaT); sanomaT = setTimeout(() => { S.sanoma = ''; const e = $('#sanoma'); if (e) e.textContent = ''; }, 6000); }
 function vaiheAlkoi(ed) {
   const t = S.ajo.t, v = t.v[t.k]; sano(v.t === 'loppu' ? 'Loppurentoutus alkaa.' : v.t === 'pito' ? (ed?.t === 'puoli' ? 'Siirry toiselle puolelle.' : ed?.t === 'siirtyma' ? 'Aloitetaan seuraava asento.' : '') : '');
-  merkki(v);
+  opasta(v);
 }
 function paata() {
-  const { t, asennot, nimi } = S.ajo; valvo(false); merkki(null); S.sanoma = '';
+  const { t, asennot, nimi } = S.ajo; valvo(false); hiljenna(); merkki(null); S.sanoma = '';
   S.loppu = { laji: 'tehty', luotu: Date.now(), nimi: nimi || '', idt: asennot.map(a => a.id), kestot: pidot(asennot), ...rajaus(S.ajo), sek: Math.round(t.aika / 1000), tehty: t.tehdyt.length };
   if (t.tehdyt.length) pane('t-' + uid(), S.loppu);
   S.ajo = null; mene('loppu');
@@ -352,10 +389,13 @@ const T = {
   'lomake-poista': () => { const k = 'a-' + luonnos.id, x = V.tiedot[k]; pane(k, null); ikkuna.close(); piirra(); ilmoita('Muutos tehtiin', () => { pane(k, x); piirra(); }); },
   aloita: () => { const l = ohjelma(); S.ajo = { t: Kello.uusi(vaiheet(l, liikkeet(S.ohjelma))), asennot: l, ...rajaus(S.ohjelma), nimi: S.ohjelma.nimi }; S.sanoma = ''; mene('ajo'); },
   'takaisin-ajoon': () => mene('ajo'),
-  toisto: () => { herataAani(); const t = S.ajo.t, nyt = Date.now(), alku = !t.k && !t.ennen && t.alku == null; if (t.alku == null) { Kello.kaynnista(t, nyt); valvo(true); if (alku) merkki(t.v[0]); } else { Kello.pysayta(t, nyt); valvo(false); } if (t.valmis) return paata(); muista(); piirra(); },
+  toisto: () => { herataAani(); avaaPuhe(); const t = S.ajo.t, nyt = Date.now(), alku = !t.k && !t.ennen && t.alku == null; if (t.alku == null) { Kello.kaynnista(t, nyt); valvo(true); if (alku || t.opastamatta) opasta(t.v[t.k]); } else { hiljenna(); Kello.pysayta(t, nyt); valvo(false); } if (t.valmis) return paata(); muista(); piirra(); },
   seuraava: () => ohjaa(Kello.seuraava), edellinen: () => ohjaa(Kello.edellinen), ohita: () => ohjaa(Kello.ohita),
-  aani: () => { S.aani = !S.aani; muista(); piirra(); if (S.aani) { herataAani(); kulho(262, .25); } },
-  lopeta: () => { const t = S.ajo.t; S.jatkui = t.alku != null; Kello.pysayta(t, Date.now()); if (t.valmis) return paata(); valvo(false); muista(); piirra(); avaa(`<div class="sisus"><h2 style="padding-right:50px">Lopetetaanko harjoitus?</h2><p>Ajastin on pysäytetty. Keskeytettyä harjoitusta ei lisätä tehtyihin.</p><button class="paa" data-t="jatka">Jatka harjoitusta</button><button class="sivu" data-t="lopeta-varmasti">Lopeta harjoitus</button></div>`); },
+  aani: () => {                                                     // kolme tilaa vuorotellen: ääniohjaus ja äänimerkit, vain äänimerkit, äänet pois
+    const n = (aanitila() + 1) % 3; hiljenna(); aikaKayntiin(); S.aani = n < 2; S.puhe = n !== 1; muista(); piirra(); ilmoita(AANET[n]);
+    if (S.aani) { herataAani(); kulho(262, .25); if (n === 0) puheT = setTimeout(() => puhu('Ääniohjaus on päällä.'), 1500); }
+  },
+  lopeta: () => { hiljenna(); const t = S.ajo.t; S.jatkui = t.alku != null; Kello.pysayta(t, Date.now()); if (t.valmis) return paata(); valvo(false); muista(); piirra(); avaa(`<div class="sisus"><h2 style="padding-right:50px">Lopetetaanko harjoitus?</h2><p>Ajastin on pysäytetty. Keskeytettyä harjoitusta ei lisätä tehtyihin.</p><button class="paa" data-t="jatka">Jatka harjoitusta</button><button class="sivu" data-t="lopeta-varmasti">Lopeta harjoitus</button></div>`); },
   jatka: () => { ikkuna.close(); if (S.jatkui) T.toisto(); },
   'lopeta-varmasti': () => { ikkuna.close(); S.ajo = null; mene('esi'); }
 };
