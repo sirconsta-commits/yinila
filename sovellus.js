@@ -142,7 +142,7 @@ const nakymat = {
       <div class="napit"><button class="ikoni" id="v${i}" data-t="vaihda" data-v="${i}" aria-label="Vaihda ${esc(a.nimi)} toiseen">${I.vaihda}</button>${l.length > 1 ? `<button class="ikoni" id="p${i}" data-t="poista-asento" data-v="${i}" aria-label="Poista ${esc(a.nimi)}">${I.roska}</button>` : ''}</div></li>`).join('')}${rento ? `<li class="vali-aika"><span>Siirtyminen loppurentoutukseen 30 s</span></li><li class="asento"><img class="kuva" ${lahteet('loppurentoutus')} sizes="190px" alt="" width="600" height="480"><div><h3>Loppurentoutus</h3><p class="puolet">${min(rento.s)}</p></div></li>` : ''}</ol>
     <div class="toimet"><button class="sivu" id="sekoita" data-t="sekoita">Sekoita uudelleen</button><button class="sivu" id="tallenna" data-t="tallenna">Tallenna</button></div>
     <p style="text-align:center;margin:8px 0"><button class="linkki" data-t="sivu" data-v="etu">Luo uusi harjoitus</button></p>
-    <div class="pohja"><button class="paa" id="aloita" data-t="aloita">Aloita harjoitus</button></div></div>`;
+    <div class="pohja"><button class="paa" id="aloita" data-t="aloita">Siirry harjoitukseen</button></div></div>`;
   },
 
   kortit: () => {
