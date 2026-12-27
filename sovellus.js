@@ -180,7 +180,7 @@ const nakymat = {
       : `${kuva(a, '(min-width:640px) 560px, 100vw').replace('class="kuva"', '').replace('loading="lazy"', '')}<h1>${esc(a.nimi)}</h1><p class="vaihe">${v.p || 'Asennon pito'}</p><span class="aika" id="aika" role="timer"></span>
         <p class="tiedot"><b>Avaa</b> ${esc(a.ensi.map(x => ALUEET[x]).join(', '))}<br><b>Meridiaanit</b> ${esc(a.mer.join(', '))}<br><b>${elementit(a).length > 1 ? 'Elementit' : 'Elementti'}</b> ${esc(elementit(a).join(', '))}</p>`}
       <p class="seuraava himmea">Seuraavaksi: ${esc(seur)}</p></div>
-      ${alussa ? `<div style="padding:6px 22px 24px;width:min(100%,460px);margin:auto"><button class="paa" id="toisto" data-t="toisto">Käynnistä ajastin</button></div>`
+      ${alussa ? `<div style="padding:6px 22px 24px;width:min(100%,460px);margin:auto"><button class="paa" id="toisto" data-t="toisto">Aloita harjoitus</button></div>`
       : `<div class="ohjaus"><button class="ikoni" id="edellinen" data-t="edellinen" aria-label="Edellinen vaihe">${I.taakse}</button><button class="iso" id="toisto" data-t="toisto" aria-label="${kaynnissa ? 'Keskeytä ajastin' : 'Jatka ajastinta'}">${kaynnissa ? I.tauko : I.toista}</button><button class="ikoni" id="seuraava" data-t="seuraava" aria-label="Seuraava vaihe">${I.eteen}</button></div>
       <div class="alin"><button class="linkki" id="lopeta2" data-t="lopeta">Lopeta</button><span class="himmea pieni" style="align-self:center">${kaynnissa ? '' : 'Keskeytetty'}</span><button class="linkki" id="ohita" data-t="ohita">${a === RENTO ? 'Ohita' : 'Ohita asento'}</button></div>`}
     </section>`;
