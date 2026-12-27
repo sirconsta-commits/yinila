@@ -286,6 +286,7 @@ function sanottava(v) {
   const a = S.ajo.asennot[v.i] || RENTO, asentoon = 'Siirrytään asentoon ' + a.nimi + '.';
   if (v.liike) return 'Seuraavaksi väliliike, ' + liike(v.liike).nimi + '.';
   if (v.t === 'siirtyma' || v === S.ajo.t.v[0]) return a === RENTO ? 'Siirrytään loppurentoutukseen.' : PUHE[asentoon] ? asentoon : 'Siirrytään seuraavaan asentoon.';   // omille korteille ei ole valmista lausetta
+  if (v.t === 'pito' && S.ajo.t.v[S.ajo.t.v.indexOf(v) - 1]?.t === 'puoli') return 'Siirrytään toiselle puolelle.';
   return v.t === 'lepo' || v.t === 'puoli' ? 'Voit nyt purkaa asennon lempeästi.' : '';
 }
 // Vaiheen aika lähtee vasta, kun äänimerkki ja puhe ovat ohi
