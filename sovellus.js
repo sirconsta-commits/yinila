@@ -283,10 +283,13 @@ async function puhu(teksti) {
 // Vaiheen alussa soi aina ensin äänimerkki, ja puhe tulee vasta sen jälkeen, jotta se ei säikäytä
 const PUHEVIIVE = 3000;
 function sanottava(v) {
-  const a = S.ajo.asennot[v.i] || RENTO, asentoon = 'Siirrytään asentoon ' + a.nimi + '.';
+  const a = S.ajo.asennot[v.i] || RENTO, alussa = v === S.ajo.t.v[0], toinen = v.p === 'Vasen puoli';
   if (v.liike) return 'Seuraavaksi väliliike, ' + liike(v.liike).nimi + '.';
-  if (v.t === 'siirtyma' || v === S.ajo.t.v[0]) return a === RENTO ? 'Siirrytään loppurentoutukseen.' : PUHE[asentoon] ? asentoon : 'Siirrytään seuraavaan asentoon.';   // omille korteille ei ole valmista lausetta
-  if (v.t === 'pito' && S.ajo.t.v[S.ajo.t.v.indexOf(v) - 1]?.t === 'puoli') return 'Siirrytään toiselle puolelle.';
+  if (v.t === 'siirtyma' || alussa || toinen) {
+    if (a === RENTO) return 'Siirrytään loppurentoutukseen.';
+    const loppu = toinen ? ', vasen puoli.' : a.puolet ? ', oikea puoli.' : '.', asentoon = 'Siirrytään asentoon ' + a.nimi + loppu;
+    return PUHE[asentoon] ? asentoon : (toinen ? 'Siirrytään toiselle puolelle' : 'Siirrytään seuraavaan asentoon') + loppu;   // omille korteille ei ole valmista lausetta
+  }
   return v.t === 'lepo' || v.t === 'puoli' ? 'Voit nyt purkaa asennon lempeästi.' : '';
 }
 // Vaiheen aika lähtee vasta, kun äänimerkki ja puhe ovat ohi
