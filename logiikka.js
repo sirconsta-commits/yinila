@@ -45,18 +45,20 @@ const vara = a => Math.max(0, ylaraja(a) - a.min), kerroin = a => a.puolet ? 2 :
 const pituudelle = (l, sek) => l.map(a => a.pitka && sek >= a.pitka.alk * 60 ? { ...a, min: Math.max(a.min, a.pitka.min) } : a);
 const sallittu = a => Math.max(ylaraja(a), a.pitka?.min || 0);     // pisin aika, joka tallennetussa harjoituksessa voi olla
 // Valitsee kuhunkin väliin liikkeen sen mukaan, mitä aluetta edellinen asento availi. Sama liike ei toistu heti perään.
-function valiliikkeet(lista, liikkeet) {
-  const kerrat = {}, tulos = [], ka = (l, k) => l.length ? l.reduce((x, y) => x + (k[y] || 0), 0) / l.length : 0;
-  lista.slice(0, -1).forEach(a => {
+// vuoro = 50/50: joka toinen väli on lepohetki (null), ensimmäinen aina.
+function valiliikkeet(lista, liikkeet, vuoro) {
+  let edel; const kerrat = {}, tulos = [], ka = (l, k) => l.length ? l.reduce((x, y) => x + (k[y] || 0), 0) / l.length : 0;
+  lista.slice(0, -1).forEach((a, i) => {
+    if (vuoro && i % 2 === 0) { tulos.push(null); return; }
     // avaavan lonkka-asennon jälkeen lepuutetaan aina Palauttavassa asennossa
-    if (on(a, AUKI) && liikkeet.some(q => q.id === 'palauttava')) { kerrat.palauttava = (kerrat.palauttava || 0) + 1; tulos.push('palauttava'); return; }
-    const p = q => ka(a.ensi, q.alueet) + .25 * ka(a.toissi, q.alueet) - .6 * (kerrat[q.id] || 0) - (tulos.at(-1) === q.id ? 9 : 0);
-    const paras = [...liikkeet].sort((x, y) => p(y) - p(x))[0]; kerrat[paras.id] = (kerrat[paras.id] || 0) + 1; tulos.push(paras.id);
+    if (on(a, AUKI) && liikkeet.some(q => q.id === 'palauttava')) { kerrat.palauttava = (kerrat.palauttava || 0) + 1; tulos.push(edel = 'palauttava'); return; }
+    const p = q => ka(a.ensi, q.alueet) + .25 * ka(a.toissi, q.alueet) - .6 * (kerrat[q.id] || 0) - (edel === q.id ? 9 : 0);
+    const paras = [...liikkeet].sort((x, y) => p(y) - p(x))[0]; kerrat[paras.id] = (kerrat[paras.id] || 0) + 1; tulos.push(edel = paras.id);
   });
   return tulos;
 }
-function vaiheet(lista, liikkeet) {
-  const valit = liikkeet ? valiliikkeet(lista, liikkeet) : [];
+function vaiheet(lista, liikkeet, vuoro) {
+  const valit = liikkeet ? valiliikkeet(lista, liikkeet, vuoro) : [];
   const v = [];
   lista.forEach((a, i) => {
     if (i) v.push({ t: 'lepo', s: LEPO, i: i - 1, ...(valit[i - 1] ? { liike: valit[i - 1] } : {}) }, { t: 'siirtyma', s: SIIRTYMA, i });

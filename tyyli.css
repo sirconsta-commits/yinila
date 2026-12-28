@@ -163,3 +163,34 @@ dialog:has(.korttisivu){border:3px solid transparent;background:linear-gradient(
 @keyframes vuorottelu{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
 @media(max-height:720px){.keskus .liikekuva img{height:23vh}}
 @media(prefers-reduced-motion:reduce){.kaksi img{animation:none!important}.kaksi img+img{opacity:0}}
+
+/* Etusivun valinnat: kaksi osiota, tasaiset rivit */
+.valinnat{gap:12px;padding-top:18px}
+.osio{display:grid;gap:16px;background:var(--kortti);border:1px solid var(--hiekka);border-radius:20px;padding:14px 12px}
+.valinnat legend{font-size:15px;font-weight:700;color:var(--kultateksti);margin:0 2px 6px;padding:0}
+.valinnat .pala{font-size:15px;min-height:40px;padding:4px 8px;line-height:1.12}
+.ruudut{display:grid;gap:6px}.ruudut.nelja{grid-template-columns:repeat(4,minmax(0,1fr))}.ruudut.kolme{grid-template-columns:repeat(3,minmax(0,1fr))}.ruudut.kaksi{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ruudut .pala,.valinnat .oma{border-radius:20px;background:var(--paperi)}
+.valinnat .kesto .pala{min-width:0;padding:4px 2px}.valinnat .oma{height:40px;padding:0 4px}.valinnat .oma input{width:100%;font-size:15px;padding:0}
+.jana{display:flex;border:1px solid var(--hiekka);border-radius:22px;background:var(--paperi);padding:2px}
+.jana .pala{flex:1 1 auto;min-width:0;min-height:38px;border:1px solid transparent;border-radius:19px;background:none;padding:4px 5px}
+.valinnat .pala[aria-pressed=true]{background:var(--pohjakulta);border-color:var(--kulta)}
+.osio .vinkki{font-size:14.5px;margin:6px 2px 0}
+.yo .ruudut .pala:not([aria-pressed=true]),.yo .jana,.yo .valinnat .oma{background:#4b2663;border-color:#9a6238}.yo .osio{background:#1d0e23}.yo .valinnat ::placeholder{color:#f3cf98;opacity:1}
+.valinnat .jana .pala{flex-basis:auto}.jana:has(>:nth-child(2):last-child) .pala{flex:1 1 0}
+.valinnat .liuku{border-radius:999px;padding:0 6px}.liuku{position:relative;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.liuku.vetaa{cursor:grabbing}
+.valinnat .liuku .pala{flex:1 1 0;padding:0;position:relative;touch-action:pan-y;cursor:inherit;min-height:40px;font-size:16px}
+.valinnat .liuku .pala[aria-pressed=true]{background:none;border-color:transparent}
+.nuppi{position:absolute;top:50%;left:calc(6px + (var(--i) + .5)*(100% - 12px)/var(--n));width:44px;height:44px;margin:-22px 0 0 -22px;transition:left .18s ease-out;background:var(--pohjakulta);border:1px solid var(--kulta);border-radius:50%;box-shadow:0 3px 9px #2a0d3a40;opacity:0;pointer-events:none}
+.liuku:has([aria-pressed=true]) .nuppi{opacity:1}.vetaa .nuppi{transition:none;box-shadow:0 5px 14px #2a0d3a66}
+.kesto{position:relative}.valinnat .kesto legend{margin-bottom:12px}.valinnat .kesto .oma{position:absolute;right:0;top:-39px;height:36px;padding:0 14px;gap:6px;border-radius:999px;font-size:15px}.valinnat .kesto .oma label{display:inline;margin:0;font-size:15px;color:inherit}.valinnat .kesto .oma input{width:46px;height:28px;font-size:16px;padding:0;border-radius:14px;background:var(--kortti);appearance:textfield;-moz-appearance:textfield}.oma input::-webkit-inner-spin-button{appearance:none;margin:0}.yo .valinnat .kesto .oma input{background:#2a1236}.valinnat .kesto .oma.on input{color:var(--teksti,inherit);background:#fffcf3}.yo .valinnat .kesto .oma.on input{color:#3a1a47;background:#fbe7b4}
+.kesto legend+.oma+.jana{margin-top:4px}@media(prefers-reduced-motion:reduce){.nuppi{transition:none}}
+.valinnat .oma.on{background:var(--pohjakulta);border-color:var(--kulta);color:#3a1a47;font-weight:700}
+.valinnat .osio .jana:has(>:nth-child(3):last-child) .pala{flex:1 1 0}
+/* Päivän ja yön kytkin samassa kohdassa kaikilla pääsivuilla */
+.sivunyla{display:flex;justify-content:space-between;align-items:center;height:40px;margin:-8px 0 16px -2px}.sivunyla .kytkin{position:relative;left:0;top:0;flex:none}.sivunyla .sivu{min-height:40px;font-size:16px;padding:0 16px}
+.yo .esi .pala:not([aria-pressed=true]){background:#4b2663;border-color:#9a6238}
+.valinnat .kesto{margin-top:8px}
+.esivali{margin-top:12px}.esivali legend{font-size:15px;font-weight:700;color:var(--kultateksti);margin:0 2px 6px}.esivali .pala{font-size:15px;min-height:40px;padding:4px 8px}
+.esivali .ruudut .pala[aria-pressed=true]{background:var(--pohjakulta);border-color:var(--kulta)}
+.alueet{grid-auto-rows:1fr}.valinnat .alueet .pala{padding:4px 5px}

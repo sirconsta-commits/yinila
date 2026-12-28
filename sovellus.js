@@ -79,7 +79,6 @@ function valaise() {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', y ? '#170b1b' : '#fdf6e6');
   document.querySelectorAll('img[src*="img/"]').forEach(i => { const u = i.getAttribute('src').replace(/^img\/(yo\/)?/, kuvat()); if (u === i.getAttribute('src')) return; if (i.srcset) i.srcset = i.srcset.replace(/img\/(pieni\/)?(yo\/)?/g, (_, p) => 'img/' + (p || '') + (yolla() ? 'yo/' : '')); i.setAttribute('src', u); });
   $('#kytkin')?.setAttribute('aria-checked', y);
-  document.querySelectorAll('[data-t=teema]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === tila));
 }
 pimea.addEventListener('change', valaise);
 const LOOTUS = '<path d="M75 7C80 13 80 19 75 25C70 19 70 13 75 7Z" transform="rotate(-72 75 25)"/><path d="M75 7C80 13 80 19 75 25C70 19 70 13 75 7Z" transform="rotate(72 75 25)"/><path d="M75 4C81 10 81 19 75 25C69 19 69 10 75 4Z" transform="rotate(-37 75 25)"/><path d="M75 4C81 10 81 19 75 25C69 19 69 10 75 4Z" transform="rotate(37 75 25)"/><path d="M75 2C82 8 82 19 75 25C68 19 68 8 75 2Z" transform="rotate(0 75 25)"/>';
@@ -88,16 +87,18 @@ const elementit = a => a.elt || [a.el];                              // vanhoiss
 const kestoTeksti = a => a.puolet ? `${a.min} min / puoli` : `${a.min} min`;
 
 /* ---------- Tila ---------- */
-const S = Object.assign({ sivu: 'etu', T: 45, n: 5, alueet: [], taso: '', el: '', vali: 'lepo', suodin: { alue: '', el: '', mer: '' }, valilehti: 'tallennetut', aani: true, puhe: true, ohjelma: null, ajo: null, loppu: null }, lue('yin.tila', {}));
+const S = Object.assign({ sivu: 'etu', T: 45, n: 5, alueet: [], taso: 'aloittelija', el: '', vali: 'lepo', suodin: { alue: '', el: '', mer: '' }, valilehti: 'tallennetut', aani: true, puhe: true, ohjelma: null, ajo: null, loppu: null }, lue('yin.tila', {}));
+if (!TASOT[S.taso]) S.taso = 'aloittelija';   // haastavuus on aina valittuna
 [S.ohjelma, S.ajo, S.loppu].forEach(oikaise);
 const muista = () => talleta('yin.tila', S);
 // kestot = harjoituskohtaiset pidennetyt pitoajat; kortin oma suositeltu kesto ei muutu
 const asennoiksi = o => (o?.idt || []).map(hae).filter(Boolean).map(a => { const m = o.kestot?.[a.id]; return m > a.min && m <= sallittu(a) ? { ...a, min: m } : a; });
-const rajaus = o => ({ alueet: [...(o?.alueet || [])], taso: o?.taso || '', el: o?.el || '', vali: o?.vali === 'liike' ? 'liike' : 'lepo' });
-const liikkeet = o => o?.vali === 'liike' ? LIIKKEET : null, liike = id => LIIKKEET.find(x => x.id === id);
+const VALIT = { lepo: 'Lepohetki', liike: 'Väliliike', vuoro: '50/50' };   // vuoro: lepohetki ja väliliike vuorotellen
+const rajaus = o => ({ alueet: [...(o?.alueet || [])], taso: o?.taso || '', el: o?.el || '', vali: VALIT[o?.vali] ? o.vali : 'lepo' });
+const liikkeet = o => /^(liike|vuoro)$/.test(o?.vali) ? LIIKKEET : null, liike = id => LIIKKEET.find(x => x.id === id);
 const liikekuva = (x, koko) => `<span class="liikekuva ${x.kuvat[1] ? 'kaksi' : ''}">${x.kuvat.map((n, i) => `<img ${lahteet(n === 'peili' ? x.kuvat[0] : n)} sizes="${koko}" alt="${i ? '' : esc(x.nimi)}" width="600" height="480" ${n === 'peili' ? 'class="peili"' : ''}>`).join('')}</span>`;
 // Harjoituksen valinnat luettavana: haastavuus, elementti ja kehon alue
-const kuvaus = o => [TASOT[o.taso], ELEMENTIT.includes(o.el) && 'Elementti ' + o.el, (o.alueet?.length || !(o.taso || o.el)) && alueNimet(o.alueet), o.vali === 'liike' && 'Väliliikkeet'].filter(Boolean).join(' · ');
+const kuvaus = o => [TASOT[o.taso], ELEMENTIT.includes(o.el) && 'Elementti ' + o.el, (o.alueet?.length || !(o.taso || o.el)) && alueNimet(o.alueet), { liike: 'Väliliikkeet', vuoro: 'Lepo ja liike 50/50' }[o.vali]].filter(Boolean).join(' · ');
 const pidot = l => Object.fromEntries(l.map(a => [a.id, a.min]));
 const ohjelma = () => asennoiksi(S.ohjelma);
 // Harjoituksen toivottu pituus; tallennetulla harjoituksella päätellään todellisesta kestosta
@@ -114,32 +115,33 @@ function vinkki() {
   return (sek > b ? `${S.n === 1 ? 'Yksi asento' : asentoa(S.n)} kestää enintään ${min(b)}.` : `${S.n === 1 ? 'Yksi asento' : asentoa(S.n)} kestää vähintään ${min(a)}.`) + loppu;
 }
 const pala = (t, v, teksti, on, id) => `<button class="pala" id="${id}" data-t="${t}" data-v="${v}" aria-pressed="${!!on}">${teksti}</button>`;
-const KESTOT = [15, 20, 30, 45, 60, 75, 90];
+const KESTOT = [15, 30, 45, 60, 75, 90];
+// Liu'utettava palkki: valintaa voi vetää sormella tai napauttaa suoraan
+const palkki = (t, l, valittu) => { const i = l.findIndex(x => x[0] === valittu); return `<div class="jana liuku" style="--n:${l.length};--i:${Math.max(0, i)}"><i class="nuppi" aria-hidden="true"></i>${l.map(([v, teksti, nimi, id]) => `<button class="pala" id="${id}" data-t="${t}" data-v="${v}" aria-pressed="${v === valittu}" aria-label="${nimi}">${teksti}</button>`).join('')}</div>`; };
 const tunnus = () => `<span>Yinilä</span><svg class="koriste" viewBox="0 0 150 28" aria-hidden="true"><path stroke="none" d="M0 24Q34 21.500 47 22.300A1.700 1.700 0 0 1 47 25.700Q34 26.500 0 24ZM150 24Q116 21.500 103 22.300A1.700 1.700 0 0 0 103 25.700Q116 26.500 150 24Z"/>${LOOTUS}</svg>`;   // nimi ja lootuskoriste kuvan päälle, sama etusivulla ja lopetusnäkymässä
 const nakymat = {
   etu: () => `<div class="etu"><div class="kuvitus"><img src="${kuvat()}etusivu.webp" alt="" width="1200" height="650"><h1>${tunnus()}</h1>${kytkin()}</div>
   <div class="valinnat">
     ${S.ajo ? `<div class="huomio rivi vali"><span>Harjoitus on kesken</span><button class="linkki" data-t="takaisin-ajoon">Jatka harjoitusta</button></div>` : ''}
-    <fieldset class="kesto"><legend>Kesto</legend><div class="palat">${KESTOT.map(m => pala('kesto', m, m + ' min', S.T === m, 'k' + m)).join('')}
-      <span class="oma ${KESTOT.includes(S.T) ? '' : 'on'}"><label for="oma-kesto" style="display:inline;font-size:17px">Oma</label><input id="oma-kesto" type="number" inputmode="numeric" min="5" max="180" value="${KESTOT.includes(S.T) ? '' : S.T}" placeholder="50"> min</span></div></fieldset>
-    <fieldset><legend>Asentojen määrä</legend><div class="maarat">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button class="pala" id="n${n}" data-t="maara" data-v="${n}" aria-pressed="${S.n === n}" aria-label="${asentoa(n)}">${n}</button>`).join('')}</div><p class="vinkki" id="vinkki" aria-live="polite">${vinkki()}</p></fieldset>
-    <fieldset><legend>Haastavuus</legend><div class="palat">${pala('taso', '', 'Vapaa valinta', !S.taso, 'h-vapaa')}${Object.entries(TASOT).map(([k, n]) => pala('taso', k, n, S.taso === k, 'h-' + k)).join('')}</div></fieldset>
-    <fieldset><legend>Kehon alue</legend><div class="palat">${pala('alue', '', 'Vapaa valinta', !S.alueet.length, 'a-vapaa')}${pala('alue', 'koko', 'Koko keho', S.alueet.includes('koko'), 'a-koko')}${Object.entries(ALUEET).map(([k, n]) => pala('alue', k, n, S.alueet.includes(k), 'a-' + k)).join('')}</div></fieldset>
-    <fieldset><legend>Elementti</legend><div class="palat">${pala('elementti', '', 'Vapaa valinta', !S.el, 'el-vapaa')}${ELEMENTIT.map(x => pala('elementti', x, x, S.el === x, 'el-' + x)).join('')}</div></fieldset>
-    <fieldset><legend>Asentojen välissä</legend><div class="palat">${pala('vali', 'lepo', 'Lepohetki', S.vali !== 'liike', 'va-lepo')}${pala('vali', 'liike', 'Väliliike', S.vali === 'liike', 'va-liike')}</div>${S.vali === 'liike' ? '<p class="vinkki">Kuhunkin väliin valitaan liike sen mukaan, mitä kehon aluetta edellinen asento availi.</p>' : ''}</fieldset>
+    <section class="osio"><fieldset><legend>Haastavuus</legend><div class="ruudut kolme">${Object.entries(TASOT).map(([k, n]) => pala('taso', k, n, S.taso === k, 'h-' + k)).join('')}</div></fieldset>
+    <fieldset class="kesto"><legend>Kesto</legend><span class="oma ${KESTOT.includes(S.T) ? '' : 'on'}"><label for="oma-kesto">Oma</label><input id="oma-kesto" type="number" inputmode="numeric" min="5" max="180" value="${KESTOT.includes(S.T) ? '' : S.T}" placeholder="50" aria-label="Oma kesto minuutteina"><span>min</span></span>
+      ${palkki('kesto', KESTOT.map(m => [m, m, m + ' minuuttia', 'k' + m]), S.T)}</fieldset>
+    <fieldset><legend>Asentojen määrä</legend>${palkki('maara', [1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, n, asentoa(n), 'n' + n]), S.n)}<p class="vinkki" id="vinkki" aria-live="polite">${vinkki()}</p></fieldset></section>
+    <section class="osio"><fieldset><legend>Kehon alue</legend><div class="ruudut kolme alueet">${pala('alue', '', 'Vapaa', !S.alueet.length, 'a-vapaa')}${pala('alue', 'koko', 'Koko keho', S.alueet.includes('koko'), 'a-koko')}${['hartiat', 'rinta', 'selka', 'alaselka', 'kyljet', 'lonkat', 'koukku', 'etu', 'taka', 'jalat'].map(k => pala('alue', k, ALUEET[k].replace('nkouk', 'n&shy;kouk'), S.alueet.includes(k), 'a-' + k)).join('')}</div></fieldset></section>
+    <section class="osio"><fieldset><legend>Elementti</legend><div class="ruudut kolme">${pala('elementti', '', 'Vapaa', !S.el, 'el-vapaa')}${ELEMENTIT.map(x => pala('elementti', x, x, S.el === x, 'el-' + x)).join('')}</div></fieldset>
+    <fieldset><legend>Asentojen välissä</legend><div class="ruudut kolme">${Object.entries(VALIT).map(([k, n]) => pala('vali', k, n, S.vali === k, 'va-' + k)).join('')}</div></fieldset></section>
     <button class="paa" id="luo" data-t="luo">Luo harjoitus</button>
-    <fieldset class="teema"><legend>Ulkoasu</legend><div class="palat">${Object.entries(TILAT).map(([k, n]) => pala('teema', k, n, tila === k, 't-' + k)).join('')}</div></fieldset>
   </div></div>`,
 
   esi: () => {
     const l = ohjelma(); if (!l.length) { S.sivu = 'etu'; return nakymat.etu(); }
-    const o = S.ohjelma, k = kesto(l), valit = o.vali === 'liike' ? valiliikkeet(l, LIIKKEET).map(liike) : [], rento = vaiheet(l).find(v => v.t === 'loppu'), muita = o.el ? l.filter(a => !onElementti(a, o.el)).length : 0, ero = o.T && !o.muokattu ? Math.abs(k - o.T * 60) : 0;
+    const o = S.ohjelma, k = kesto(l), valit = liikkeet(o) ? valiliikkeet(l, LIIKKEET, o.vali === 'vuoro').map(x => x && liike(x)) : [], vali = VALIT[o.vali] ? o.vali : 'lepo', rento = vaiheet(l).find(v => v.t === 'loppu'), muita = o.el ? l.filter(a => !onElementti(a, o.el)).length : 0, ero = o.T && !o.muokattu ? Math.abs(k - o.T * 60) : 0;
     return `<div class="esi"><h1>${esc(o.nimi || 'Harjoituksesi')}</h1><p class="himmea" style="margin-top:6px">${esc(kuvaus(o))}</p>
     <div class="yhteenveto"><div><b>${min(k)}</b><span>kokonaiskesto</span></div><div><b>${l.length}</b><span>${l.length === 1 ? 'asento' : 'eri asentoa'}</span></div></div>
     ${ero > 60 ? `<p class="huomio">Toiveesi oli ${o.T} min. Lähin mahdollinen harjoitus, jossa on ${asentoa(o.n)}, kestää ${min(k)}.</p>` : ''}
     ${muita ? `<p class="huomio">${o.el}-asentoja on mukana ${l.length - muita}. Harjoitusta täydentää ${muita === 1 ? 'yksi muu asento' : muita + ' muuta asentoa'}.</p>` : ''}
-    <p class="ohjerivi">${l.length > 1 ? 'Muuta järjestystä: ota kiinni asennosta ja raahaa se uuteen kohtaan.' : ''}</p>${l.length > 1 ? `<button class="linkki" id="valinvaihto" style="padding:0" data-t="valinvaihto">${valit.length ? 'Vaihda väliliikkeet lepohetkiksi' : 'Vaihda lepohetket väliliikkeiksi'}</button>` : ''}
-    <ol>${l.map((a, i) => `${i ? `<li class="vali-aika ${valit.length ? 'liikkeella' : ''}">${valit.length ? liikekuva(valit[i - 1], '64px') : ''}<div><span>${valit.length ? valit[i - 1].nimi : 'Lepohetki'} 2 min</span><span>Siirtyminen seuraavaan asentoon 30 s</span></div></li>` : ''}<li class="asento" data-i="${i}">${l.length > 1 ? `<button class="kahva" id="j${i}" aria-label="Siirrä ${esc(a.nimi)}, paikka ${i + 1} / ${l.length}. Käytä nuolinäppäimiä.">${I.kahva}</button>` : ''}${kuva(a)}<div><h3>${tavutettu(a.nimi)}</h3><p class="puolet">${a.puolet ? `Oikea puoli ${a.min} min<br>Puolenvaihtolepo 1 min<br>Vasen puoli ${a.min} min` : `${a.min} min`}</p></div>
+    <p class="ohjerivi">${l.length > 1 ? 'Muuta järjestystä: ota kiinni asennosta ja raahaa se uuteen kohtaan.' : ''}</p>${l.length > 1 ? `<fieldset class="esivali"><legend>Asentojen välissä</legend><div class="ruudut kolme">${Object.entries(VALIT).map(([k, n]) => pala('valinvaihto', k, n, vali === k, 'ev-' + k)).join('')}</div></fieldset>` : ''}
+    <ol>${l.map((a, i) => `${i ? `<li class="vali-aika ${valit[i - 1] ? 'liikkeella' : ''}">${valit[i - 1] ? liikekuva(valit[i - 1], '64px') : ''}<div><span>${valit[i - 1]?.nimi || 'Lepohetki'} 2 min</span><span>Siirtyminen seuraavaan asentoon 30 s</span></div></li>` : ''}<li class="asento" data-i="${i}">${l.length > 1 ? `<button class="kahva" id="j${i}" aria-label="Siirrä ${esc(a.nimi)}, paikka ${i + 1} / ${l.length}. Käytä nuolinäppäimiä.">${I.kahva}</button>` : ''}${kuva(a)}<div><h3>${tavutettu(a.nimi)}</h3><p class="puolet">${a.puolet ? `Oikea puoli ${a.min} min<br>Puolenvaihtolepo 1 min<br>Vasen puoli ${a.min} min` : `${a.min} min`}</p></div>
       <div class="napit"><button class="ikoni" id="v${i}" data-t="vaihda" data-v="${i}" aria-label="Vaihda ${esc(a.nimi)} toiseen">${I.vaihda}</button>${l.length > 1 ? `<button class="ikoni" id="p${i}" data-t="poista-asento" data-v="${i}" aria-label="Poista ${esc(a.nimi)}">${I.roska}</button>` : ''}</div></li>`).join('')}${rento ? `<li class="vali-aika"><span>Siirtyminen loppurentoutukseen 30 s</span></li><li class="asento"><img class="kuva" ${lahteet('loppurentoutus')} sizes="190px" alt="" width="600" height="480"><div><h3>Loppurentoutus</h3><p class="puolet">${min(rento.s)}</p></div></li>` : ''}</ol>
     <div class="toimet"><button class="sivu" id="sekoita" data-t="sekoita">Sekoita uudelleen</button><button class="sivu" id="tallenna" data-t="tallenna">Tallenna</button></div>
     <p style="text-align:center;margin:8px 0"><button class="linkki" data-t="sivu" data-v="etu">Luo uusi harjoitus</button></p>
@@ -150,7 +152,7 @@ const nakymat = {
     const f = S.suodin, l = kaikki().filter(a => (!f.alue || osuma(a, [f.alue])) && (!f.el || elementit(a).includes(f.el)) && (!f.mer || a.mer.includes(f.mer)))
       .sort((a, b) => (f.alue ? osuma(b, [f.alue]) - osuma(a, [f.alue]) : 0) || a.nimi.localeCompare(b.nimi, 'fi'));
     const val = (id, nimi, kaikkiT, v) => `<label for="s-${id}">${nimi}<select id="s-${id}" data-suodin="${id}"><option value="">${kaikkiT}</option>${v.map(([k, n]) => `<option value="${k}" ${f[id] === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
-    return `<div class="rivi vali"><h1>Asentokortit</h1><button class="sivu" id="lisaa" data-t="muokkaa" data-v="">Lisää asento</button></div>
+    return `<div class="sivunyla">${kytkin()}<button class="sivu" id="lisaa" data-t="muokkaa" data-v="">Lisää asento</button></div><h1>Asentokortit</h1>
     <div class="suotimet">${val('alue', 'Kehon alue', 'Kaikki', Object.entries(ALUEET))}${val('el', 'Elementti', 'Kaikki', ELEMENTIT.map(x => [x, x]))}${val('mer', 'Meridiaani', 'Kaikki', MERIDIAANIT.map(x => [x, x]))}</div>
     <div class="rivi vali" style="margin-top:12px;min-height:44px"><span class="himmea">${l.length === 1 ? '1 kortti' : l.length + ' korttia'}</span>${f.alue || f.el || f.mer ? '<button class="linkki" id="tyhjenna" data-t="tyhjenna">Näytä kaikki</button>' : ''}</div>
     ${l.length ? `<div class="pakka" style="margin-top:4px">${l.map(a => `<button class="kortti" id="c-${esc(a.id)}" data-t="kortti" data-v="${esc(a.id)}">${kuva(a)}<div><h3>${tavutettu(a.nimi)}</h3><span class="himmea pieni">${esc(a.ensi.map(x => ALUEET[x]).join(', '))}</span><span class="pieni" style="color:var(--kultateksti)">${kestoTeksti(a)}</span></div></button>`).join('')}</div>` : '<div class="tyhja"><p>Näillä valinnoilla ei löytynyt kortteja.</p></div>'}`;
@@ -159,7 +161,7 @@ const nakymat = {
   omat: () => {
     const h = lajit('harjoitus').sort((a, b) => b.luotu - a.luotu), t = S.valilehti, l = t === 'tehdyt' ? lajit('tehty').sort((a, b) => b.luotu - a.luotu) : t === 'suosikit' ? h.filter(x => x.suosikki) : h;
     const tyhja = { tallennetut: 'Tallenna mieluisa harjoitus esikatselussa, niin löydät sen täältä.', suosikit: 'Merkitse tallennettu harjoitus suosikiksi tähdellä.', tehdyt: 'Loppuun tehdyt harjoitukset kertyvät tänne.' }[t];
-    return `<div class="esi"><h1>Omat harjoitukset</h1><div class="palat" style="margin-top:16px">${[['tallennetut', 'Tallennetut'], ['suosikit', 'Suosikit'], ['tehdyt', 'Tehdyt']].map(([k, n]) => pala('valilehti', k, n, t === k, 'v-' + k)).join('')}</div>
+    return `<div class="sivunyla">${kytkin()}</div><div class="esi"><h1>Omat harjoitukset</h1><div class="palat" style="margin-top:16px">${[['tallennetut', 'Tallennetut'], ['suosikit', 'Suosikit'], ['tehdyt', 'Tehdyt']].map(([k, n]) => pala('valilehti', k, n, t === k, 'v-' + k)).join('')}</div>
     ${l.length ? `<div class="lista">${l.slice(0, 60).map(x => {
       const as = asennoiksi(x), pv = new Date(x.luotu).toLocaleDateString('fi-FI', { weekday: 'long', day: 'numeric', month: 'long' });
       return `<article class="tieto"><div class="rivi vali"><h2>${esc(x.nimi || 'Harjoitus')}</h2><span class="rivi" style="gap:0">${t !== 'tehdyt' ? `<button class="ikoni" id="t-${x.id}" data-t="suosikki" data-v="${x.id}" aria-pressed="${!!x.suosikki}" aria-label="Suosikki" ${x.suosikki ? 'style="color:var(--kulta)"' : ''}>${x.suosikki ? I.tahti.replace('<svg', '<svg style="fill:currentColor"') : I.tahti}</button>` : ''}<button class="ikoni" id="r-${x.id}" data-t="poista" data-v="${x.id}" aria-label="Poista harjoitus">${I.roska}</button></span></div>
@@ -351,9 +353,9 @@ const T = {
   teema: v => { tila = TILAT[v] ? v : 'paiva'; talleta('yin.teema', tila); valaise(); },
   kytkin: () => T.teema(yolla() ? 'paiva' : 'yo'),
   alue: v => { if (!v) S.alueet = []; else if (v === 'koko') S.alueet = S.alueet.includes('koko') ? [] : ['koko']; else { const a = S.alueet.filter(x => x !== 'koko'); S.alueet = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; } muista(); piirra(); },
-  taso: v => { S.taso = S.taso === v ? '' : v; muista(); piirra(); },
+  taso: v => { S.taso = v; muista(); piirra(); },
   vali: v => { S.vali = v; muista(); piirra(); },
-  valinvaihto: () => { const o = S.ohjelma; o.vali = o.vali === 'liike' ? 'lepo' : 'liike'; muista(); piirra(); },
+  valinvaihto: v => { S.ohjelma.vali = v; muista(); piirra(); },
   elementti: v => { S.el = S.el === v ? '' : v; muista(); piirra(); },
   luo: () => { luo(); mene('esi'); },
   sekoita: () => { const o = S.ohjelma; if (!o.T) { o.T = pituus(o); o.n = o.idt.length; } luo(o.idt); muista(); piirra(); scrollTo({ top: 0, behavior: 'smooth' }); },
@@ -386,7 +388,7 @@ const T = {
     ikkuna.close(); piirra(); ilmoita('Kortti tallennettiin');
   },
   'lomake-poista': () => { const k = 'a-' + luonnos.id, x = V.tiedot[k]; pane(k, null); ikkuna.close(); piirra(); ilmoita('Muutos tehtiin', () => { pane(k, x); piirra(); }); },
-  aloita: () => { const l = ohjelma(); S.ajo = { t: Kello.uusi(vaiheet(l, liikkeet(S.ohjelma))), asennot: l, ...rajaus(S.ohjelma), nimi: S.ohjelma.nimi }; S.sanoma = ''; mene('ajo'); },
+  aloita: () => { const l = ohjelma(); S.ajo = { t: Kello.uusi(vaiheet(l, liikkeet(S.ohjelma), S.ohjelma.vali === 'vuoro')), asennot: l, ...rajaus(S.ohjelma), nimi: S.ohjelma.nimi }; S.sanoma = ''; mene('ajo'); },
   'takaisin-ajoon': () => mene('ajo'),
   toisto: () => { herataAani(); const t = S.ajo.t, nyt = Date.now(), alku = !t.k && !t.ennen && t.alku == null; if (t.alku == null) { Kello.kaynnista(t, nyt); valvo(true); if (alku || t.opastamatta) opasta(t.v[t.k]); } else { hiljenna(); Kello.pysayta(t, nyt); valvo(false); } if (t.valmis) return paata(); muista(); piirra(); },
   seuraava: () => ohjaa(Kello.seuraava), edellinen: () => ohjaa(Kello.edellinen), ohita: () => ohjaa(Kello.ohita),
@@ -398,10 +400,30 @@ const T = {
   jatka: () => { ikkuna.close(); if (S.jatkui) T.toisto(); },
   'lopeta-varmasti': () => { ikkuna.close(); S.ajo = null; mene('esi'); }
 };
-document.addEventListener('click', e => { if (e.target === ikkuna) return ikkuna.close(); const b = e.target.closest('[data-t]'); if (b) T[b.dataset.t]?.(b.dataset.v, b); });
+/* Kesto ja asentojen määrä liu'uttamalla. Pystysuora veto vierittää sivua eikä muuta valintaa. */
+let liuku = null, liukui = 0;
+function liuta(x) {
+  const { p } = liuku, r = p.getBoundingClientRect(), b = [...p.querySelectorAll('.pala')], w = (r.width - 14) / b.length, k = Math.min(b.length - .5, Math.max(.5, (x - r.left - 7) / w)), i = Math.min(b.length - 1, Math.floor(k));
+  p.style.setProperty('--i', k - .5); if (b[i].getAttribute('aria-pressed') === 'true') return;
+  b.forEach((y, n) => y.setAttribute('aria-pressed', n === i)); if (b[i].dataset.t === 'kesto') { S.T = +b[i].dataset.v; $('#oma-kesto').value = ''; $('.oma').classList.remove('on'); } else S.n = +b[i].dataset.v;
+  $('#vinkki').innerHTML = vinkki();
+}
+nakyma.addEventListener('pointerdown', e => { const p = e.target.closest('.liuku'); if (p && !e.button) liuku = { p, id: e.pointerId, x: e.clientX, veto: false }; });
+addEventListener('pointermove', e => {
+  if (liuku?.id !== e.pointerId) return;
+  if (!liuku.veto && Math.abs(e.clientX - liuku.x) > 5) { liuku.veto = true; liuku.p.classList.add('vetaa'); document.activeElement?.blur(); try { liuku.p.setPointerCapture(e.pointerId); } catch {} }
+  if (liuku.veto) liuta(e.clientX);
+});
+const liukuLoppui = e => {
+  if (liuku?.id !== e.pointerId) return; const l = liuku;
+  if (e.type === 'pointerup' && !l.veto) { liuta(e.clientX); liukui = Date.now(); } if (l.veto) liukui = Date.now();
+  l.p.classList.remove('vetaa'); const i = [...l.p.querySelectorAll('.pala')].findIndex(b => b.getAttribute('aria-pressed') === 'true'); if (i >= 0) l.p.style.setProperty('--i', i); liuku = null; muista();
+};
+addEventListener('pointerup', liukuLoppui); addEventListener('pointercancel', liukuLoppui);
+document.addEventListener('click', e => { if (liukui && Date.now() - liukui < 400 && e.target.closest('.liuku')) { liukui = 0; return; } if (e.target === ikkuna) return ikkuna.close(); const b = e.target.closest('[data-t]'); if (b) T[b.dataset.t]?.(b.dataset.v, b); });
 document.addEventListener('input', e => {
   const x = e.target;
-  if (x.id === 'oma-kesto') { const m = Math.round(+x.value); if (m >= 5 && m <= 180) { S.T = m; muista(); $('#vinkki').innerHTML = vinkki(); document.querySelectorAll('.kesto .pala').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === m)); } }
+  if (x.id === 'oma-kesto') { const m = Math.round(+x.value); if (m >= 5 && m <= 180) { S.T = m; muista(); $('#vinkki').innerHTML = vinkki(); document.querySelectorAll('.kesto .pala').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === m)); const ki = KESTOT.indexOf(m); if (ki >= 0) $('.kesto .liuku').style.setProperty('--i', ki); $('.oma').classList.toggle('on', ki < 0); } }
   if (x.id === 'l-nimi') luonnos.nimi = x.value;
 });
 document.addEventListener('change', e => {
