@@ -1,6 +1,7 @@
 // Puhdas logiikka: vaiheet, kestot, harjoituksen muodostus, ajastimen kello. Ei kosketa sivuun.
 const PUOLILEPO = 60, LEPO = 120, SIIRTYMA = 30;
 const pito = a => a.min * 60 * (a.puolet ? 2 : 1);
+const taukoja = n => n * SIIRTYMA + (n - 1) * LEPO;                    // siirtymä jokaiseen asentoon, myös ensimmäiseen, ja lepo asentojen väleissä
 const osuus = a => pito(a) + (a.puolet ? PUOLILEPO : 0);           // asennon viemä aika puolenvaihtolepoineen
 // Loppurentoutus asentojen ja taukojen yhteiskeston (runko) mukaan: alle 30 min ei lainkaan,
 // 90 min harjoituksessa 10 min, muuten noin 8 % kokonaiskestosta puolen minuutin tarkkuudella.
@@ -61,7 +62,8 @@ function vaiheet(lista, liikkeet, vuoro) {
   const valit = liikkeet ? valiliikkeet(lista, liikkeet, vuoro) : [];
   const v = [];
   lista.forEach((a, i) => {
-    if (i) v.push({ t: 'lepo', s: LEPO, i: i - 1, ...(valit[i - 1] ? { liike: valit[i - 1] } : {}) }, { t: 'siirtyma', s: SIIRTYMA, i });
+    if (i) v.push({ t: 'lepo', s: LEPO, i: i - 1, ...(valit[i - 1] ? { liike: valit[i - 1] } : {}) });
+    v.push({ t: 'siirtyma', s: SIIRTYMA, i });
     if (a.puolet) v.push({ t: 'pito', s: a.min * 60, i, p: 'Oikea puoli' }, { t: 'puoli', s: PUOLILEPO, i }, { t: 'pito', s: a.min * 60, i, p: 'Vasen puoli', loppu: 1 });
     else v.push({ t: 'pito', s: a.min * 60, i, loppu: 1 });
   });
@@ -79,24 +81,26 @@ const onElementti = (a, el) => (a.elt || [a.el]).includes(el);
 
 // Lyhin ja pisin mahdollinen harjoitus n asennolla, kun pitoja pidennetään ylärajoihinsa
 function rajat(kaikki, n) {
-  const v = (n - 1) * (LEPO + SIIRTYMA), sum = (f, k) => kaikki.map(f).sort((a, b) => k * (a - b)).slice(0, n).reduce((a, b) => a + b, 0);
+  const v = taukoja(n), sum = (f, k) => kaikki.map(f).sort((a, b) => k * (a - b)).slice(0, n).reduce((a, b) => a + b, 0);
   return [kokonais(sum(osuus, 1) + v), kokonais(sum(a => osuus(a) + vara(a) * kerroin(a) * 60, -1) + v)];
 }
 function sopivatMaarat(kaikki, sek) {
-  kaikki = pituudelle(kaikki, sek);
-  return [1, 2, 3, 4, 5, 6, 7, 8].filter(n => { const [a, b] = rajat(kaikki, n); return n <= kaikki.length && sek >= a && sek <= b; });
+  kaikki = pituudelle(kaikki, sek); const s = sek + SIIRTYMA;            // alun siirtymä ei muuta sitä, montako asentoa valittuun kestoon sopii
+  return [1, 2, 3, 4, 5, 6, 7, 8].filter(n => { const [a, b] = rajat(kaikki, n); return n <= kaikki.length && s >= a && s <= b; });
 }
 // Pienempi = parempi. Kesto painaa eniten, sitten elementti ja kohdealue, sitten monipuolisuus.
 function hinta(l, tavoite, alueet, taso = '', el = '', sek = 0) {
-  const puuttuu = (tavoite - l.reduce((x, a) => x + osuus(a), (l.length - 1) * (LEPO + SIIRTYMA))) / 60;
+  const puuttuu = (tavoite - l.reduce((x, a) => x + osuus(a), taukoja(l.length))) / 60;
   const kevyt = l.reduce((x, a) => x + (SYVAT.includes(a.id) ? 0 : vara(a) * kerroin(a)), 0), kaikkiVara = l.reduce((x, a) => x + vara(a) * kerroin(a), 0);
   let lisa = Math.min(kaikkiVara, Math.max(0, Math.floor(puuttuu)));
   if (lisa % 2 && !l.some(a => !a.puolet && vara(a))) lisa--;
   const maara = k => l.reduce((x, a) => x + (on(a, k) ? 1 : 0), 0), auki = maara(AUKI);
   let h = Math.max(0, auki - avaavia(sek)) * 90 + puuttuvat(l) * 60 + Math.max(0, auki - 2) * 2 + Math.max(0, maara(RINTA) - 2 * maara(RINTAVASTA)) * 2;
   if (alueet.includes('lonkat') && l.length > 3) h += Math.max(0, 2 - auki) * 2;   // lonkkaharjoituksessa mielellään juuri kaksi
-  h += Math.abs(puuttuu - lisa) * 3 + Math.min(lisa, kevyt) * .25 + Math.max(0, lisa - kevyt) * 1.2;
-  h += Math.max(0, Math.abs(puuttuu - lisa) - 1) * 9;     // toivottu kesto menee elementin ja tason tavoitteiden edelle
+  // ero mitataan koko harjoituksen kestosta, koska loppurentoutus voi jäädä kokonaan pois, kun runko lyhenee minuutilla
+  const ero = sek ? Math.abs(kokonais(tavoite - (puuttuu - lisa) * 60) - sek) / 60 : Math.abs(puuttuu - lisa);
+  h += ero * 3 + Math.min(lisa, kevyt) * .25 + Math.max(0, lisa - kevyt) * 1.2;
+  h += Math.max(0, ero - 1) * 9;     // toivottu kesto menee elementin ja tason tavoitteiden edelle
   if (el) l.forEach(a => h += onElementti(a, el) ? (a.el === el ? 0 : .5) : 6);   // muu elementti kelpaa vain, kun aika ei muuten täyty
   const oma = TASOJARJESTYS.indexOf(taso);
   if (oma > 0) {                                                       // mukana aina oman tason asento ja noin puolet aloittelijan asentoja vaativampia
@@ -119,12 +123,12 @@ function hinta(l, tavoite, alueet, taso = '', el = '', sek = 0) {
   return h;
 }
 // Runko, jolla kokonaiskesto osuu lähimmäksi toivetta
-function tavoiterunko(sek, n) { const v = (n - 1) * (LEPO + SIIRTYMA); let p = v; for (let r = v; r <= Math.max(v, sek); r += 60) if (Math.abs(kokonais(r) - sek) <= Math.abs(kokonais(p) - sek)) p = r; return p; }
+function tavoiterunko(sek, n) { const v = taukoja(n); let p = v; for (let r = v; r <= Math.max(v, sek); r += 60) if (Math.abs(kokonais(r) - sek) <= Math.abs(kokonais(p) - sek)) p = r; return p; }
 // Pidentää pitoja minuutti kerrallaan ylärajoihinsa, kevyimmät ja lyhimmät ensin.
 // Kerran tehtävistä säästetään yksi minuutti parittoman ajan täyttämiseen.
 function venyta(l, tavoite) {
   l = l.map(a => ({ ...a }));
-  let puuttuu = Math.floor((tavoite - l.reduce((x, a) => x + osuus(a), (l.length - 1) * (LEPO + SIIRTYMA))) / 60);
+  let puuttuu = Math.floor((tavoite - l.reduce((x, a) => x + osuus(a), taukoja(l.length))) / 60);
   while (puuttuu > 0) {
     const yks = l.reduce((x, a) => x + (a.puolet ? 0 : vara(a)), 0), pari = l.some(a => a.puolet && vara(a));
     const a = l.filter(a => vara(a) && kerroin(a) <= puuttuu && (a.puolet || !pari || puuttuu % 2 || yks > 1)).sort((x, y) => SYVAT.includes(x.id) - SYVAT.includes(y.id) || x.min - y.min)[0];

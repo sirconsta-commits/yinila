@@ -141,7 +141,7 @@ const nakymat = {
     ${ero > 60 ? `<p class="huomio">Toiveesi oli ${o.T} min. Lähin mahdollinen harjoitus, jossa on ${asentoa(o.n)}, kestää ${min(k)}.</p>` : ''}
     ${muita ? `<p class="huomio">${o.el}-asentoja on mukana ${l.length - muita}. Harjoitusta täydentää ${muita === 1 ? 'yksi muu asento' : muita + ' muuta asentoa'}.</p>` : ''}
     <p class="ohjerivi">${l.length > 1 ? 'Muuta järjestystä: ota kiinni asennosta ja raahaa se uuteen kohtaan.' : ''}</p>${l.length > 1 ? `<fieldset class="esivali"><legend>Asentojen välissä</legend><div class="ruudut kolme">${Object.entries(VALIT).map(([k, n]) => pala('valinvaihto', k, n, vali === k, 'ev-' + k)).join('')}</div></fieldset>` : ''}
-    <ol>${l.map((a, i) => `${i ? `<li class="vali-aika ${valit[i - 1] ? 'liikkeella' : ''}">${valit[i - 1] ? liikekuva(valit[i - 1], '64px') : ''}<div><span>${valit[i - 1]?.nimi || 'Lepohetki'} 2 min</span><span>Siirtyminen seuraavaan asentoon 30 s</span></div></li>` : ''}<li class="asento" data-i="${i}">${l.length > 1 ? `<button class="kahva" id="j${i}" aria-label="Siirrä ${esc(a.nimi)}, paikka ${i + 1} / ${l.length}. Käytä nuolinäppäimiä.">${I.kahva}</button>` : ''}${kuva(a)}<div><h3>${tavutettu(a.nimi)}</h3><p class="puolet">${a.puolet ? `Oikea puoli ${a.min} min<br>Puolenvaihtolepo 1 min<br>Vasen puoli ${a.min} min` : `${a.min} min`}</p></div>
+    <ol>${l.map((a, i) => `${i ? `<li class="vali-aika ${valit[i - 1] ? 'liikkeella' : ''}">${valit[i - 1] ? liikekuva(valit[i - 1], '64px') : ''}<div><span>${valit[i - 1]?.nimi || 'Lepohetki'} 2 min</span><span>Siirtyminen seuraavaan asentoon 30 s</span></div></li>` : '<li class="vali-aika"><span>Siirtyminen ensimmäiseen asentoon 30 s</span></li>'}<li class="asento" data-i="${i}">${l.length > 1 ? `<button class="kahva" id="j${i}" aria-label="Siirrä ${esc(a.nimi)}, paikka ${i + 1} / ${l.length}. Käytä nuolinäppäimiä.">${I.kahva}</button>` : ''}${kuva(a)}<div><h3>${tavutettu(a.nimi)}</h3><p class="puolet">${a.puolet ? `Oikea puoli ${a.min} min<br>Puolenvaihtolepo 1 min<br>Vasen puoli ${a.min} min` : `${a.min} min`}</p></div>
       <div class="napit"><button class="ikoni" id="v${i}" data-t="vaihda" data-v="${i}" aria-label="Vaihda ${esc(a.nimi)} toiseen">${I.vaihda}</button>${l.length > 1 ? `<button class="ikoni" id="p${i}" data-t="poista-asento" data-v="${i}" aria-label="Poista ${esc(a.nimi)}">${I.roska}</button>` : ''}</div></li>`).join('')}${rento ? `<li class="vali-aika"><span>Siirtyminen loppurentoutukseen 30 s</span></li><li class="asento"><img class="kuva" ${lahteet('loppurentoutus')} sizes="190px" alt="" width="600" height="480"><div><h3>Loppurentoutus</h3><p class="puolet">${min(rento.s)}</p></div></li>` : ''}</ol>
     <div class="toimet"><button class="sivu" id="sekoita" data-t="sekoita">Sekoita uudelleen</button><button class="sivu" id="tallenna" data-t="tallenna">Tallenna</button></div>
     <p style="text-align:center;margin:8px 0"><button class="linkki" data-t="sivu" data-v="etu">Luo uusi harjoitus</button></p>
@@ -171,8 +171,8 @@ const nakymat = {
   },
 
   ajo: () => {
-    const { t, asennot } = S.ajo, v = t.v[t.k], a = asennot[v.i] || RENTO, s = t.v[t.k + 1], q = v.liike && liike(v.liike), tauko = v.t !== 'pito' && !q, kaynnissa = t.alku != null, alussa = !kaynnissa && !t.k && !t.ennen;
-    const nimi = { puoli: 'Puolenvaihtolepo', lepo: 'Lepohetki', siirtyma: a === RENTO ? 'Siirtyminen loppurentoutukseen' : 'Siirtyminen seuraavaan asentoon', loppu: 'Loppurentoutus' }[v.t];
+    const { t, asennot } = S.ajo, v = t.v[t.k], a = asennot[v.i] || RENTO, s = t.v[t.k + 1], q = v.liike && liike(v.liike), kaynnissa = t.alku != null, alussa = !kaynnissa && !t.k && !t.ennen, tauko = v.t !== 'pito' && !q && !alussa;
+    const nimi = { puoli: 'Puolenvaihtolepo', lepo: 'Lepohetki', siirtyma: a === RENTO ? 'Siirtyminen loppurentoutukseen' : v.i ? 'Siirtyminen seuraavaan asentoon' : 'Siirtyminen ensimmäiseen asentoon', loppu: 'Loppurentoutus' }[v.t];
     const seur = !s ? 'Harjoituksen päätös' : { puoli: "Puolenvaihtolepo", lepo: s.liike ? liike(s.liike)?.nimi : "Lepohetki", siirtyma: "siirtyminen, " + (asennot[s.i] || RENTO).nimi, loppu: "Loppurentoutus" }[s.t] || (s.p ? `${asennot[s.i].nimi}, ${s.p.toLowerCase()}` : asennot[s.i].nimi);
     return `<section class="ajo ${tauko ? 'tauko' : ''}">
       <div class="ylarivi"><button class="ikoni" id="aani" data-t="aani" aria-label="Äänet: ${AANET[aanitila()].toLowerCase()}. Vaihda.">${[I.puhe, I.aani, I.hiljaa][aanitila()]}</button><span class="himmea pieni">${a === RENTO ? 'Loppurentoutus' : `Asento ${v.i + 1} / ${asennot.length}`} · <span id="jaljella"></span> jäljellä</span><button class="ikoni" id="lopeta" data-t="lopeta" aria-label="Lopeta harjoitus">${I.kiinni}</button></div>
@@ -180,7 +180,7 @@ const nakymat = {
       <div class="keskus"><p class="sanoma" id="sanoma" aria-live="assertive">${esc(S.sanoma || '')}</p>
       ${tauko ? `<h1>${nimi}</h1>${v.t === 'siirtyma' && a !== RENTO ? `<p style="font-size:20px">${esc(a.nimi)}${a.puolet ? ', oikea puoli' : ''}</p>` : ''}<div class="kuu"><span class="aika" id="aika" role="timer"></span></div>`
       : q ? `${liikekuva(q, '(min-width:640px) 560px, 100vw')}<h1>${esc(q.nimi)}</h1><p class="vaihe">Väliliike</p><span class="aika" id="aika" role="timer"></span><p class="tiedot">${esc(q.ohje)}</p>`
-      : `${kuva(a, '(min-width:640px) 560px, 100vw').replace('class="kuva"', '').replace('loading="lazy"', '')}<h1>${esc(a.nimi)}</h1><p class="vaihe">${v.p || 'Asennon pito'}</p><span class="aika" id="aika" role="timer"></span>
+      : `${kuva(a, '(min-width:640px) 560px, 100vw').replace('class="kuva"', '').replace('loading="lazy"', '')}<h1>${esc(a.nimi)}</h1><p class="vaihe">${v.p || nimi || 'Asennon pito'}</p><span class="aika" id="aika" role="timer"></span>
         <p class="tiedot"><b>Avaa</b> ${esc(a.ensi.map(x => ALUEET[x]).join(', '))}<br><b>Meridiaanit</b> ${esc(a.mer.join(', '))}<br><b>${elementit(a).length > 1 ? 'Elementit' : 'Elementti'}</b> ${esc(elementit(a).join(', '))}</p>`}
       <p class="seuraava himmea">Seuraavaksi: ${esc(seur)}</p></div>
       ${alussa ? `<div style="padding:6px 22px 24px;width:min(100%,460px);margin:auto"><button class="paa" id="toisto" data-t="toisto">Aloita harjoitus</button></div>`
@@ -311,7 +311,7 @@ async function valvo(paalla) {
 let sanomaT;
 function sano(t) { S.sanoma = t; clearTimeout(sanomaT); sanomaT = setTimeout(() => { S.sanoma = ''; const e = $('#sanoma'); if (e) e.textContent = ''; }, 6000); }
 function vaiheAlkoi(ed) {
-  const t = S.ajo.t, v = t.v[t.k]; sano(v.t === 'loppu' ? 'Loppurentoutus alkaa.' : v.t === 'pito' ? (ed?.t === 'puoli' ? 'Siirry toiselle puolelle.' : ed?.t === 'siirtyma' ? 'Aloitetaan seuraava asento.' : '') : '');
+  const t = S.ajo.t, v = t.v[t.k]; sano(v.t === 'loppu' ? 'Loppurentoutus alkaa.' : v.t === 'pito' ? (ed?.t === 'puoli' ? 'Siirry toiselle puolelle.' : ed?.t === 'siirtyma' ? (v.i ? 'Aloitetaan seuraava asento.' : 'Aloitetaan ensimmäinen asento.') : '') : '');
   opasta(v);
 }
 // Harjoituksen lopuksi soi kolme äänimerkkiä (0, 3 ja 6 s) ja vasta niiden jälkeen tulee lopetuslause. Näyttö pidetään päällä puheen loppuun.
