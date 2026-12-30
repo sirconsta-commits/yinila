@@ -213,6 +213,13 @@ const Kello = {
     if (ohi.length) { t.ennen = t.valmis ? 0 : e; t.alku = t.valmis ? null : nyt; }
     return ohi;
   },
+  // Tosi kerran vaiheessa, kun puolet siitä on kulunut. Alkupuolelle palaaminen virittää sen uudelleen; selvästi myöhässä (laite ollut lepotilassa) puoliväliä ei enää kerrota.
+  puolivali(t, nyt) {
+    const e = Kello.kulunut(t, nyt), puoli = t.v[t.k].s * 500;
+    if (e < puoli) { t.viritetty = true; return false; }
+    if (!t.viritetty || t.alku == null) return false;
+    t.viritetty = false; return e - puoli < Math.min(30000, puoli / 2);
+  },
   merkitse(t) { const v = t.v[t.k]; if (v.loppu && !t.tehdyt.includes(v.i)) t.tehdyt.push(v.i); },
   kaynnista(t, nyt) { if (t.alku == null) t.alku = nyt; },
   pysayta(t, nyt) { Kello.paivita(t, nyt); if (t.alku != null) { t.opastamatta = Kello.odottaa(t, nyt); t.ennen = Kello.kulunut(t, nyt); t.alku = null; } },

@@ -6,6 +6,8 @@ const ALUEET = {
 };
 const ELEMENTIT = ['Puu', 'Tuli', 'Maa', 'Metalli', 'Vesi'];
 const MERIDIAANIT = ['Maksa', 'Sappirakko', 'Sydän', 'Ohutsuoli', 'Perna', 'Mahalaukku', 'Keuhkot', 'Paksusuoli', 'Munuaiset', 'Virtsarakko'];
+// Käyttäjän valitsemat asennot ja väliliike, joissa kerrotaan puoliväli posken kääntämistä varten
+const PUOLIVALISSA = ['sammakko', 'lapsen-asento', 'sulava-sydan', 'sateenkaari', 'heijaus'];
 // Haastavuus: käyttäjän hyväksymä jako. Listoilla mainitsemattomat sopivat aloittelijalle.
 const TASOT = { aloittelija: 'Aloittelija', edistynyt: 'Edistynyt', kokenut: 'Kokenut' };
 const VAATIVAT = {

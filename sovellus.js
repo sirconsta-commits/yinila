@@ -302,6 +302,16 @@ function opasta(v) {
   if (t.alku != null && Kello.kulunut(t, nyt) < 2000) { t.ennen = 0; t.alku = nyt + PUHEVIIVE + (sek ? sek * 1000 + 300 : 0); }
   if (sek) puheT = setTimeout(() => puhu(teksti), PUHEVIIVE);
 }
+// Puolivälissä soi asennon alun äänimerkki ja sen jälkeen lause. Ajastin käy koko ajan, koska asento jatkuu.
+const PUOLIVALI = 'Mikäli sinulla on poski alustaa vasten, voit nyt kääntää toisen posken, sillä olemme tämän asennon puolivälissä.';
+let puolivaliLoppuu = 0;
+const kerrotaanPuolivali = v => PUOLIVALISSA.includes(v.liike || (v.t === 'pito' && S.ajo.asennot[v.i]?.id));
+function kerroPuolivali() {
+  const sek = puhutaan() ? PUHE[PUOLIVALI]?.[0] || 0 : 0, kesto = PUHEVIIVE + sek * 1000; hiljenna(); merkki({ t: 'pito' });
+  if (sek) puheT = setTimeout(() => puhu(PUOLIVALI), PUHEVIIVE);
+  puolivaliLoppuu = Date.now() + kesto; sano(PUOLIVALI, Math.max(kesto, 15000)); const e = $('#sanoma'); if (e) e.textContent = PUOLIVALI;
+}
+const puolivaliKesken = t => { if (Date.now() < puolivaliLoppuu) { t.viritetty = true; puolivaliLoppuu = 0; } };   // tauon katkaisema lause sanotaan uudelleen, kun harjoitus jatkuu
 async function valvo(paalla) {
   try { if (paalla && !lukko && document.visibilityState === 'visible') { lukko = await navigator.wakeLock.request('screen'); lukko.addEventListener('release', () => lukko = null); } else if (!paalla && lukko) { await lukko.release(); lukko = null; } }
   catch { if (paalla && !herata++) ilmoita('Pidä näyttö päällä puhelimen asetuksista, jotta äänimerkit kuuluvat.'); }
@@ -309,7 +319,7 @@ async function valvo(paalla) {
 
 /* ---------- Harjoituksen kulku ---------- */
 let sanomaT;
-function sano(t) { S.sanoma = t; clearTimeout(sanomaT); sanomaT = setTimeout(() => { S.sanoma = ''; const e = $('#sanoma'); if (e) e.textContent = ''; }, 6000); }
+function sano(t, ms = 6000) { S.sanoma = t; clearTimeout(sanomaT); sanomaT = setTimeout(() => { S.sanoma = ''; const e = $('#sanoma'); if (e) e.textContent = ''; }, ms); }
 function vaiheAlkoi(ed) {
   const t = S.ajo.t, v = t.v[t.k]; sano(v.t === 'loppu' ? 'Loppurentoutus alkaa.' : v.t === 'pito' ? (ed?.t === 'puoli' ? 'Siirry toiselle puolelle.' : ed?.t === 'siirtyma' ? (v.i ? 'Aloitetaan seuraava asento.' : 'Aloitetaan ensimmäinen asento.') : '') : '');
   opasta(v);
@@ -327,6 +337,7 @@ function tikitys() {
   if (!S.ajo) return; const t = S.ajo.t, ohi = Kello.paivita(t, Date.now());
   if (t.valmis) return paata();
   if (ohi.length) { vaiheAlkoi(ohi.at(-1)); muista(); if (S.sivu === 'ajo') piirra(); }
+  if (kerrotaanPuolivali(t.v[t.k]) && Kello.puolivali(t, Date.now())) { kerroPuolivali(); muista(); }
   if (S.sivu === 'ajo') aika();
 }
 function aika() {
@@ -390,13 +401,13 @@ const T = {
   'lomake-poista': () => { const k = 'a-' + luonnos.id, x = V.tiedot[k]; pane(k, null); ikkuna.close(); piirra(); ilmoita('Muutos tehtiin', () => { pane(k, x); piirra(); }); },
   aloita: () => { const l = ohjelma(); S.ajo = { t: Kello.uusi(vaiheet(l, liikkeet(S.ohjelma), S.ohjelma.vali === 'vuoro')), asennot: l, ...rajaus(S.ohjelma), nimi: S.ohjelma.nimi }; S.sanoma = ''; mene('ajo'); },
   'takaisin-ajoon': () => mene('ajo'),
-  toisto: () => { herataAani(); const t = S.ajo.t, nyt = Date.now(), alku = !t.k && !t.ennen && t.alku == null; if (t.alku == null) { Kello.kaynnista(t, nyt); valvo(true); if (alku || t.opastamatta) opasta(t.v[t.k]); } else { hiljenna(); Kello.pysayta(t, nyt); valvo(false); } if (t.valmis) return paata(); muista(); piirra(); },
+  toisto: () => { herataAani(); const t = S.ajo.t, nyt = Date.now(), alku = !t.k && !t.ennen && t.alku == null; if (t.alku == null) { Kello.kaynnista(t, nyt); valvo(true); if (alku || t.opastamatta) opasta(t.v[t.k]); } else { hiljenna(); Kello.pysayta(t, nyt); valvo(false); puolivaliKesken(t); } if (t.valmis) return paata(); muista(); piirra(); },
   seuraava: () => ohjaa(Kello.seuraava), edellinen: () => ohjaa(Kello.edellinen), ohita: () => ohjaa(Kello.ohita),
   aani: () => {                                                     // kolme tilaa vuorotellen: ääniohjaus ja äänimerkit, vain äänimerkit, äänet pois
     const n = (aanitila() + 1) % 3; hiljenna(); aikaKayntiin(); S.aani = n < 2; S.puhe = n !== 1; muista(); piirra(); ilmoita(AANET[n]);
     if (S.aani) { herataAani(); kulho(262, .25); if (n === 0) puheT = setTimeout(() => puhu('Ääniohjaus on päällä.'), 1500); }
   },
-  lopeta: () => { hiljenna(); const t = S.ajo.t; S.jatkui = t.alku != null; Kello.pysayta(t, Date.now()); if (t.valmis) return paata(); valvo(false); muista(); piirra(); avaa(`<div class="sisus"><h2 style="padding-right:50px">Lopetetaanko harjoitus?</h2><p>Ajastin on pysäytetty. Keskeytettyä harjoitusta ei lisätä tehtyihin.</p><button class="paa" data-t="jatka">Jatka harjoitusta</button><button class="sivu" data-t="lopeta-varmasti">Lopeta harjoitus</button></div>`); },
+  lopeta: () => { hiljenna(); const t = S.ajo.t; S.jatkui = t.alku != null; Kello.pysayta(t, Date.now()); if (t.valmis) return paata(); valvo(false); puolivaliKesken(t); muista(); piirra(); avaa(`<div class="sisus"><h2 style="padding-right:50px">Lopetetaanko harjoitus?</h2><p>Ajastin on pysäytetty. Keskeytettyä harjoitusta ei lisätä tehtyihin.</p><button class="paa" data-t="jatka">Jatka harjoitusta</button><button class="sivu" data-t="lopeta-varmasti">Lopeta harjoitus</button></div>`); },
   jatka: () => { ikkuna.close(); if (S.jatkui) T.toisto(); },
   'lopeta-varmasti': () => { ikkuna.close(); S.ajo = null; mene('esi'); }
 };
