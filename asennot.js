@@ -11,7 +11,7 @@ const PUOLIVALISSA = ['sammakko', 'lapsen-asento', 'sulava-sydan', 'sateenkaari'
 // Haastavuus: käyttäjän hyväksymä jako. Listoilla mainitsemattomat sopivat aloittelijalle.
 const TASOT = { aloittelija: 'Aloittelija', edistynyt: 'Edistynyt', kokenut: 'Kokenut' };
 const VAATIVAT = {
-  edistynyt: ['nelio', 'peura', 'puolikas-satula', 'kissan-hanta', 'sateenkaari', 'hartia-avaus', 'neulansilma-kierrolla', 'kyykky', 'eturoikunta', 'nukkuva-joutsen', 'sammakko', 'hylje', 'suoran-jalan-kierto'],
+  edistynyt: ['nelio', 'peura', 'puolikas-satula', 'sateenkaari', 'hartia-avaus', 'neulansilma-kierrolla', 'kyykky', 'eturoikunta', 'nukkuva-joutsen', 'sammakko', 'hylje', 'suoran-jalan-kierto'],
   kokenut: ['lohikaarme', 'kengannauha', 'satula', 'etana']
 };
 const PERUSASENNOT = [

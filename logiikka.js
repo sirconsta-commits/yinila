@@ -112,7 +112,8 @@ function hinta(l, tavoite, alueet, taso = '', el = '', sek = 0) {
   h += l.filter(a => osuus(a) > 600).length * PITKAN_HINTA;            // yli 10 minuutin asento täyttäisi muuten lähes jokaisen pitkän harjoituksen
   if (kohde.length) {
     l.forEach(a => h += [5.5, 1.2, 0][osuma(a, kohde)]);
-    kohde.forEach(k => { if (!l.some(a => a.ensi.includes(k))) h += 1.5; });
+    const ilman = kohde.filter(k => !l.some(a => a.ensi.includes(k))).length;
+    if (ilman) h += 12 + ilman * 4;                                    // jokainen valittu alue saa oman asennon, kun kesto pysyy silti parin minuutin tarkkuudella
     h += (l.length - laske(a => a.liike)) * .15;
   } else {
     const w = alueet.includes('koko') ? 1 : .4;

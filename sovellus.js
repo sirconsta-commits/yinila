@@ -114,6 +114,12 @@ function vinkki() {
   const loppu = ehdota === S.n ? '' : ` <button class="linkki" id="ehdotus" data-t="maara" data-v="${ehdota}">Valitse ${asentoa(ehdota)}</button>`;
   return (sek > b ? `${S.n === 1 ? 'Yksi asento' : asentoa(S.n)} kestää enintään ${min(b)}.` : `${S.n === 1 ? 'Yksi asento' : asentoa(S.n)} kestää vähintään ${min(a)}.`) + loppu;
 }
+// Kerrotaan etukäteen, jos valitulla tasolla ei ole asentoa, jonka pääalue valittu alue on
+function aluevinkki() {
+  const l = tasolle(kaikki(), S.taso), taso = { aloittelija: 'Aloittelijan tasolla', edistynyt: 'Edistyneen tasolla', kokenut: 'Kokeneen tasolla' }[S.taso] || 'Asennoissa';
+  return S.alueet.filter(k => k !== 'koko' && !l.some(a => a.ensi.includes(k))).map(k => { const muut = l.filter(a => a.toissi.includes(k)).map(a => a.nimi);
+    return `${taso} ei ole asentoa, jonka pääalue on ${ALUEET[k]}.${muut.length ? ` Lisäalueena ${muut.length > 1 ? 'sitä avaavat' : 'sitä avaa'} ${muut.join(', ')}.` : ''}`; }).join(' ');
+}
 const pala = (t, v, teksti, on, id) => `<button class="pala" id="${id}" data-t="${t}" data-v="${v}" aria-pressed="${!!on}">${teksti}</button>`;
 const KESTOT = [15, 30, 45, 60, 75, 90];
 // Liu'utettava palkki: valintaa voi vetää sormella tai napauttaa suoraan
@@ -127,7 +133,7 @@ const nakymat = {
     <fieldset class="kesto"><legend>Kesto</legend><span class="oma ${KESTOT.includes(S.T) ? '' : 'on'}"><label for="oma-kesto">Oma</label><input id="oma-kesto" type="number" inputmode="numeric" min="5" max="180" value="${KESTOT.includes(S.T) ? '' : S.T}" placeholder="50" aria-label="Oma kesto minuutteina"><span>min</span></span>
       ${palkki('kesto', KESTOT.map(m => [m, m, m + ' minuuttia', 'k' + m]), S.T)}</fieldset>
     <fieldset><legend>Asentojen määrä</legend>${palkki('maara', [1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, n, asentoa(n), 'n' + n]), S.n)}<p class="vinkki" id="vinkki" aria-live="polite">${vinkki()}</p></fieldset></section>
-    <section class="osio"><fieldset><legend>Kehon alue</legend><div class="ruudut kolme alueet">${pala('alue', '', 'Vapaa', !S.alueet.length, 'a-vapaa')}${pala('alue', 'koko', 'Koko keho', S.alueet.includes('koko'), 'a-koko')}${['hartiat', 'rinta', 'selka', 'alaselka', 'kyljet', 'lonkat', 'koukku', 'etu', 'taka', 'jalat'].map(k => pala('alue', k, ALUEET[k].replace('nkouk', 'n&shy;kouk'), S.alueet.includes(k), 'a-' + k)).join('')}</div></fieldset></section>
+    <section class="osio"><fieldset><legend>Kehon alue</legend><div class="ruudut kolme alueet">${pala('alue', '', 'Vapaa', !S.alueet.length, 'a-vapaa')}${pala('alue', 'koko', 'Koko keho', S.alueet.includes('koko'), 'a-koko')}${['hartiat', 'rinta', 'selka', 'alaselka', 'kyljet', 'lonkat', 'koukku', 'etu', 'taka', 'jalat'].map(k => pala('alue', k, ALUEET[k].replace('nkouk', 'n&shy;kouk'), S.alueet.includes(k), 'a-' + k)).join('')}</div>${aluevinkki() ? `<p class="vinkki" id="aluevinkki" role="status">${esc(aluevinkki())}</p>` : ''}</fieldset></section>
     <section class="osio"><fieldset><legend>Elementti</legend><div class="ruudut kolme">${pala('elementti', '', 'Vapaa', !S.el, 'el-vapaa')}${ELEMENTIT.map(x => pala('elementti', x, x, S.el === x, 'el-' + x)).join('')}</div></fieldset>
     <fieldset><legend>Asentojen välissä</legend><div class="ruudut kolme">${Object.entries(VALIT).map(([k, n]) => pala('vali', k, n, S.vali === k, 'va-' + k)).join('')}</div></fieldset></section>
     <button class="paa" id="luo" data-t="luo">Luo harjoitus</button>
@@ -135,10 +141,11 @@ const nakymat = {
 
   esi: () => {
     const l = ohjelma(); if (!l.length) { S.sivu = 'etu'; return nakymat.etu(); }
-    const o = S.ohjelma, k = kesto(l), valit = liikkeet(o) ? valiliikkeet(l, LIIKKEET, o.vali === 'vuoro').map(x => x && liike(x)) : [], vali = VALIT[o.vali] ? o.vali : 'lepo', rento = vaiheet(l).find(v => v.t === 'loppu'), muita = o.el ? l.filter(a => !onElementti(a, o.el)).length : 0, ero = o.T && !o.muokattu ? Math.abs(k - o.T * 60) : 0;
+    const o = S.ohjelma, k = kesto(l), valit = liikkeet(o) ? valiliikkeet(l, LIIKKEET, o.vali === 'vuoro').map(x => x && liike(x)) : [], vali = VALIT[o.vali] ? o.vali : 'lepo', rento = vaiheet(l).find(v => v.t === 'loppu'), muita = o.el ? l.filter(a => !onElementti(a, o.el)).length : 0, ero = o.T && !o.muokattu ? Math.abs(k - o.T * 60) : 0, ilman = (o.alueet || []).filter(x => x !== 'koko' && !l.some(a => a.ensi.concat(a.toissi).includes(x))).map(x => ALUEET[x]);
     return `<div class="esi"><h1>${esc(o.nimi || 'Harjoituksesi')}</h1><p class="himmea" style="margin-top:6px">${esc(kuvaus(o))}</p>
     <div class="yhteenveto"><div><b>${min(k)}</b><span>kokonaiskesto</span></div><div><b>${l.length}</b><span>${l.length === 1 ? 'asento' : 'eri asentoa'}</span></div></div>
     ${ero > 60 ? `<p class="huomio">Toiveesi oli ${o.T} min. Lähin mahdollinen harjoitus, jossa on ${asentoa(o.n)}, kestää ${min(k)}.</p>` : ''}
+    ${ilman.length ? `<p class="huomio">Harjoituksessa ei ole asentoa ${ilman.length > 1 ? 'alueille' : 'alueelle'} ${ilman.join(', ')}. Kokeile pidempää kestoa, eri määrää asentoja tai toista tasoa.</p>` : ''}
     ${muita ? `<p class="huomio">${o.el}-asentoja on mukana ${l.length - muita}. Harjoitusta täydentää ${muita === 1 ? 'yksi muu asento' : muita + ' muuta asentoa'}.</p>` : ''}
     <p class="ohjerivi">${l.length > 1 ? 'Muuta järjestystä: ota kiinni asennosta ja raahaa se uuteen kohtaan.' : ''}</p>${l.length > 1 ? `<fieldset class="esivali"><legend>Asentojen välissä</legend><div class="ruudut kolme">${Object.entries(VALIT).map(([k, n]) => pala('valinvaihto', k, n, vali === k, 'ev-' + k)).join('')}</div></fieldset>` : ''}
     <ol>${l.map((a, i) => `${i ? `<li class="vali-aika ${valit[i - 1] ? 'liikkeella' : ''}">${valit[i - 1] ? liikekuva(valit[i - 1], '64px') : ''}<div><span>${valit[i - 1]?.nimi || 'Lepohetki'} 2 min</span><span>Siirtyminen seuraavaan asentoon 30 s</span></div></li>` : '<li class="vali-aika"><span>Siirtyminen ensimmäiseen asentoon 30 s</span></li>'}<li class="asento" data-i="${i}">${l.length > 1 ? `<button class="kahva" id="j${i}" aria-label="Siirrä ${esc(a.nimi)}, paikka ${i + 1} / ${l.length}. Käytä nuolinäppäimiä.">${I.kahva}</button>` : ''}${kuva(a)}<div><h3>${tavutettu(a.nimi)}</h3><p class="puolet">${a.puolet ? `Oikea puoli ${a.min} min<br>Puolenvaihtolepo 1 min<br>Vasen puoli ${a.min} min` : `${a.min} min`}</p></div>
