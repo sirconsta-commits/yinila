@@ -283,7 +283,7 @@ async function puhu(teksti) {
     if (nro !== puheNro || !puhutaan()) return; const l = lause = ac.createBufferSource(); l.buffer = b; l.connect(ac.destination); l.onended = () => { if (lause === l) lause = null; }; l.start();
   } catch {}
 }
-// Vaiheen alussa soi aina ensin äänimerkki, ja puhe tulee vasta sen jälkeen, jotta se ei säikäytä
+// Vaiheen alussa soi ensin äänimerkki (ei siirtymän jälkeen alkavassa pidossa), ja puhe tulee vasta sen jälkeen, jotta se ei säikäytä
 const PUHEVIIVE = 3000;
 function sanottava(v) {
   const a = S.ajo.asennot[v.i] || RENTO, alussa = v === S.ajo.t.v[0], toinen = v.p === 'Vasen puoli';
@@ -298,11 +298,12 @@ function sanottava(v) {
 // Vaiheen aika lähtee vasta, kun äänimerkki ja puhe ovat ohi
 function aikaKayntiin() { const t = S.ajo?.t, nyt = Date.now(); if (t && Kello.odottaa(t, nyt)) { t.alku = nyt; muista(); if (S.sivu === 'ajo') aika(); } }
 function opasta(v) {
-  hiljenna(); merkki(v); const t = S.ajo.t, nyt = Date.now(), teksti = puhutaan() ? sanottava(v) : '', sek = teksti && PUHE[teksti]?.[0]; t.opastamatta = false; if (!S.aani) return;
+  const t = S.ajo.t; hiljenna(); if (t.v[t.k - 1]?.t === 'siirtyma') { t.opastamatta = false; return; }   // siirtymä on jo kuulutettu: pito alkaa hiljaa ja aika heti
+  merkki(v); const nyt = Date.now(), teksti = puhutaan() ? sanottava(v) : '', sek = teksti && PUHE[teksti]?.[0]; t.opastamatta = false; if (!S.aani) return;
   if (t.alku != null && Kello.kulunut(t, nyt) < 2000) { t.ennen = 0; t.alku = nyt + PUHEVIIVE + (sek ? sek * 1000 + 300 : 0); }
   if (sek) puheT = setTimeout(() => puhu(teksti), PUHEVIIVE);
 }
-// Puolivälissä soi asennon alun äänimerkki ja sen jälkeen lause. Ajastin käy koko ajan, koska asento jatkuu.
+// Puolivälissä soi äänimerkki ja sen jälkeen lause. Ajastin käy koko ajan, koska asento jatkuu.
 const PUOLIVALI = 'Mikäli sinulla on poski alustaa vasten, voit nyt kääntää toisen posken, sillä olemme tämän asennon puolivälissä.';
 let puolivaliLoppuu = 0;
 const kerrotaanPuolivali = v => PUOLIVALISSA.includes(v.liike || (v.t === 'pito' && S.ajo.asennot[v.i]?.id));
