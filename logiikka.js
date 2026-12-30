@@ -18,7 +18,7 @@ const PISIN = 8, SYVAT = ['satula', 'hylje', 'etana', 'sammakko', 'sulava-sydan'
 // Lonkkia avaavia asentoja on enintään kaksi, vähintään 90 minuutin harjoituksessa kolme.
 const AUKI = 1, SISAAN = 2, RINTA = 4, RINTAVASTA = 8, ETEEN = 16, TAAKSE = 32, KEVYT_ETEEN = 64;
 const SUUNNAT = {
-  [AUKI]: ['perhonen', 'sudenkorento', 'nukkuva-joutsen', 'kengannauha', 'nelio', 'sammakko', 'onnellinen-vauva', 'puolikas-vauva', 'makaava-perhonen', 'neulansilma', 'neulansilma-kierrolla', 'peura', 'kyykky'],
+  [AUKI]: ['perhonen', 'sudenkorento', 'nukkuva-joutsen', 'kengannauha', 'nelio', 'sammakko', 'puolikas-sammakko', 'onnellinen-vauva', 'puolikas-vauva', 'makaava-perhonen', 'neulansilma', 'neulansilma-kierrolla', 'peura', 'kyykky'],
   [SISAAN]: ['suoran-jalan-kierto', 'yhden-jalan-kierto'],
   [RINTA]: ['sydamen-avaus', 'avoin-siipi', 'tuettu-kala', 'sulava-sydan'],
   [RINTAVASTA]: ['kotkan-kadet', 'hartia-avaus', 'neulansilma-kierrolla'],
