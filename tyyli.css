@@ -264,7 +264,8 @@ html.yo,.yo body{background:#50185d}
 /* Yötilan korttien tekstit kullalla */
 .yo{--otsikko:#f0c75e}
 .yo :is(.etupuoli,.takapuoli,.kortti,.asento){--luumu:#f0c75e;--teksti2:#e3b455;--kupari:#f0c75e;color:#f0c75e}
-.yo .takapuoli .linkki{color:#f0c75e}
+/* Takapuolen tiedot eri väreillä: aihe violetti, tieto kulta, lisätieto kupari */
+.yo .takapuoli dl{--teksti2:#e8874a}.yo .takapuoli dt{color:#de76e6}.yo .takapuoli .linkki{color:#f0c75e}
 
 /* Yötilan korttien pohja on taustaa tummempi violetti. Kuvatiedostojen lähes musta tausta (#251327) vaihtuu samaan sävyyn lighten-sekoituksella, joten kuviin ei tarvitse koskea. */
 .yo{--kuvapohja:#3d1444}
