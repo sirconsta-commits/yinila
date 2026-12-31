@@ -253,14 +253,12 @@ dialog.taika::backdrop{background:none}
 .sivunyla .kytkin i{width:28px;height:28px}.sivunyla .kytkin i svg{width:21px;margin-top:-1px}.yo .sivunyla .kytkin i{transform:translateX(26px)}
 .sivunyla:not(:has(.sivu)){height:30px;margin-bottom:12px}
 
-/* Yötilan tausta: pakan sekoituksen mystinen violetti aavistuksen tummempana. Kiinteä kerros, joten se pysyy paikallaan vieritettäessä. */
-.yo{--paperi:#44154a;--kortti:#36103b}
+/* Yötilan tausta: tasainen violetti, etusivun yökuvan toiseksi alimman aallon väri (#44134f) hieman vaalennettuna. Ei liukuväriä. */
+.yo{--paperi:#50185d;--kortti:#36103b}
 .yo dialog.taika{background:radial-gradient(circle at 50% 44%,#803787,#531b5a 46%,#2b0b30)}
 .yo dialog::backdrop,.yo dialog.korttina::backdrop{background:#250929d0}.yo dialog.taika::backdrop{background:none}
 .yo .osio{background:#320e37}
-html.yo{background:#270b2b}.yo body{background:none}
-.yo body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 44%,#6d2f74,#47174d 46%,#250929)}
-.yo .ajo:not(.tauko){background:radial-gradient(circle at 50% 44%,#6d2f74,#47174d 46%,#250929)}
+html.yo,.yo body{background:#50185d}
 .yo nav{background:#2f0e34;border-top-color:#8a5a2c}
 
 /* Yötilan korttien tekstit kullalla */
@@ -288,3 +286,6 @@ html.yo{background:#270b2b}.yo body{background:none}
 .yo :is(.kehys,.liikekuva)::after{content:"";position:absolute;inset:0;background:var(--kuvapohja);mix-blend-mode:lighten;pointer-events:none}
 .yo .keskus .liikekuva{border-radius:22px;overflow:hidden}
 .yo .sisus .kehys{width:auto;border-radius:18px}
+
+/* Etusivun painikkeet: sama lämmin violetti kuin muualla, mutta pehmeämpi eli vähemmän kirkas */
+.yo .osio{--nappi:#6b3872}

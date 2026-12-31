@@ -84,7 +84,7 @@ let tila = lue('yin.teema', 'paiva'); if (!TILAT[tila]) tila = 'paiva';
 function yolla() { return tila === 'yo' || (tila === 'puhelin' && pimea.matches); }
 function valaise() {
   const y = yolla(); document.documentElement.classList.toggle('yo', y);
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', y ? '#37103c' : '#fdf6e6');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', y ? '#50185d' : '#fdf6e6');
   document.querySelectorAll('img[src*="img/"]').forEach(i => { const u = i.getAttribute('src').replace(/^img\/(yo\/)?/, kuvat()); if (u === i.getAttribute('src')) return; if (i.srcset) i.srcset = i.srcset.replace(/img\/(pieni\/)?(yo\/)?/g, (_, p) => 'img/' + (p || '') + (yolla() ? 'yo/' : '')); i.setAttribute('src', u); });
   $('#kytkin')?.setAttribute('aria-checked', y);
 }
