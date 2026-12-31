@@ -289,3 +289,6 @@ html.yo,.yo body{background:#50185d}
 
 /* Etusivun painikkeet: sama lämmin violetti kuin muualla, mutta pehmeämpi eli vähemmän kirkas */
 .yo .osio{--nappi:#6b3872}
+
+/* Etusivun valitut painikkeet yötilassa: kultaisempi, vähemmän keltainen */
+.yo .osio{--pohjakulta:#e7b14e}
