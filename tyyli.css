@@ -194,3 +194,61 @@ dialog:has(.korttisivu){border:3px solid transparent;background:linear-gradient(
 .esivali{margin-top:12px}.esivali legend{font-size:15px;font-weight:700;color:var(--kultateksti);margin:0 2px 6px}.esivali .pala{font-size:15px;min-height:40px;padding:4px 8px}
 .esivali .ruudut .pala[aria-pressed=true]{background:var(--pohjakulta);border-color:var(--kulta)}
 .alueet{grid-auto-rows:1fr}.valinnat .alueet .pala{padding:4px 5px}
+
+/* Kuvakortit: etupuolella vain kuva ja nimi, mitat kortin leveydestä, jotta kortti näyttää samalta kaikissa koossa */
+:root{--kuvapohja:#fdf7e7}.yo{--kuvapohja:#201227}
+.korttiotsikko{display:flex;align-items:baseline;gap:10px;min-height:34px}.korttiotsikko h1{font-size:28px}.korttiotsikko .himmea{font-size:16px;white-space:nowrap}.korttiotsikko .linkki{margin-left:auto;min-height:34px;padding:0;font-size:16px;white-space:nowrap}
+.sivunyla:has(+.korttiotsikko){margin-bottom:10px}
+.suotimet,.suotimet:last-child{display:grid;grid-template-columns:1.06fr 1fr 1.04fr;gap:7px;margin-top:8px}.suotimet select{height:40px;border-radius:999px;font-size:15px;padding:0 22px 0 12px;text-overflow:ellipsis;background-size:5px 5px;background-position:right 13px center,right 8px center}
+.suotimet select.on{background-color:var(--pohjakulta);border-color:var(--kulta);color:#3a1a47;font-weight:700;background-image:linear-gradient(45deg,transparent 50%,#5f2c7a 50%),linear-gradient(-45deg,transparent 50%,#5f2c7a 50%)}.suotimet option{background:var(--kortti);color:var(--luumu);font-weight:500}
+.kuvapakka{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 8px;margin:12px -6px 0}
+.kuvakortti{container-type:inline-size;flex:none;width:calc((100% - 16px)/3);aspect-ratio:.79;min-height:0;padding:0;border-radius:12px;display:block;transition:transform .2s}
+.kuvakortti:active{transform:scale(.97)}
+.etupuoli,.selka,.takapuoli{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;height:100%;border:2.2cqw solid transparent;border-radius:11cqw;background:linear-gradient(var(--kuvapohja),var(--kuvapohja)) padding-box,var(--kultareuna) border-box;box-shadow:0 3px 10px #a9562b2b;color:var(--luumu)}
+.yo :is(.etupuoli,.selka,.takapuoli){box-shadow:0 3px 12px #0a030d90}
+.etupuoli::after,.selka::after,.takapuoli::after{content:"";position:absolute;inset:2.2cqw;border:max(.8px,.55cqw) solid var(--kulta);border-radius:7.4cqw;pointer-events:none}
+.etupuoli .kuva,dialog .etupuoli .kuva{border:0;width:calc(100% - 5.4cqw);margin-top:2.7cqw;border-radius:6.6cqw 6.6cqw 0 0;background:none;flex:none}
+.etupuoli h3{flex:1;width:100%;padding:0 4.4cqw 3.6cqw;display:grid;place-content:center;justify-items:center;text-align:center;font-size:13.2cqw;line-height:1.04;hyphens:manual;overflow-wrap:normal;text-wrap:balance}
+.kortti h3{hyphens:manual;overflow-wrap:normal}.asento h3,.takapuoli h2{hyphens:manual}.katkeaa.katkeaa.katkeaa{overflow-wrap:anywhere}
+.selka{background:radial-gradient(circle at 50% 46%,#7d439a,#4c2163 58%,#32133f) padding-box,var(--kultareuna) border-box}
+.selka svg{width:100%;height:100%;stroke:#e9c069;stroke-width:1.1}.selka .ohut{stroke-width:.6}.selka .lootus{fill:#f3cb6b;stroke:#4c2163;stroke-width:.9}
+
+/* Kortin nousu, kääntyminen ja suurennos */
+dialog.korttina,dialog.taika{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;background:none;overflow:hidden}
+dialog.korttina[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+dialog.korttina::backdrop{background:#3a1a47b8;animation:himmennys .9s ease-out}.yo dialog.korttina::backdrop{background:#0a030dd0}
+dialog.sulkeutuu::backdrop{opacity:0;transition:opacity .7s}@keyframes himmennys{from{opacity:0}}
+.lehti{width:min(400px,100% - 28px,(100dvh - 130px)*.79);aspect-ratio:.79;container-type:inline-size;perspective:1300px;cursor:pointer;position:relative;z-index:1;will-change:transform}
+.kaantyva{position:absolute;inset:0;transform-style:preserve-3d}.kaannetty{transform:rotateY(180deg)}
+.puoli{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.puoli.taka{transform:rotateY(180deg)}
+.takapuoli{background:linear-gradient(var(--kortti),var(--kortti)) padding-box,var(--kultareuna) border-box;padding:4.6cqw 7.5cqw 3.4cqw;gap:1.4cqw;justify-content:space-between}
+.takapuoli .merkki{width:11cqw;height:auto;fill:var(--pohjakulta);stroke:var(--kupari);stroke-width:1}.takapuoli h2{font-size:8.6cqw;line-height:1.05;text-align:center;hyphens:manual}
+.takapuoli dl{width:100%;font-size:max(15px,5cqw);line-height:1.25;overflow:auto}.takapuoli dl div{grid-template-columns:28cqw 1fr;gap:3cqw;padding:1.8cqw 0;border-top-color:#dcb560}.takapuoli dt,.takapuoli dd span{font-size:max(14px,4.6cqw)}.yo .takapuoli dl div{border-top-color:#7a4a2c}
+.takapuoli .linkki{min-height:38px;font-size:max(15px,4.7cqw)}
+.korttinapit{display:flex;gap:10px;animation:himmennys .5s ease-out .9s backwards}.sulkeutuu .korttinapit{opacity:0;transition:opacity .2s}.korttinapit .sivu{min-width:118px}
+
+/* Harjoituksen kokoaminen */
+dialog.taika[open]{display:block;background:radial-gradient(circle at 50% 44%,#6d3587,#43195a 46%,#210a30);color:#fdeab0;animation:himmennys .4s ease-out}.yo dialog.taika{background:radial-gradient(circle at 50% 44%,#4b2060,#2a1036 48%,#12061a)}
+dialog.taika::backdrop{background:none}
+.hehku{position:absolute;left:50%;width:min(92vw,520px);aspect-ratio:1;margin:0;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#fbe3a63d,#f0c75e1f 42%,transparent 68%);animation:hengitys 4s ease-in-out infinite}
+@keyframes hengitys{50%{scale:1.14;opacity:.65}}
+.kipina{position:absolute;width:calc(var(--k)*1.3px + 1px);aspect-ratio:1;border-radius:50%;background:#ffe9a8;box-shadow:0 0 8px 2px #f0c75e80;animation:kipina 6s ease-in-out infinite}
+@keyframes kipina{0%{opacity:0;transform:translateY(16px)}45%{opacity:.85}100%{opacity:0;transform:translateY(-34px)}}
+.taikasana{position:absolute;inset:18px 0 auto;text-align:center;font-weight:700;font-size:20px;color:#fbe3a6}
+.pakkakortti,.nouseva{position:absolute;container-type:inline-size;will-change:transform}.nouseva{perspective:900px}
+.paikka{position:absolute;display:grid;place-items:center;border:1.5px dashed #e9c06990;border-radius:11px;color:#e9c069;font-weight:700;font-size:20px}
+.taika .etupuoli,.taika .selka{box-shadow:0 5px 16px #14061e80}.valmis .nouseva .etupuoli{animation:loiste .9s ease-in-out}
+@keyframes loiste{50%{box-shadow:0 0 22px 5px #f6d98c}}
+.pakkakortti{transition:opacity .4s}
+.taika .ohita{position:absolute;left:50%;bottom:10px;translate:-50% 0;color:#fbe3a6;z-index:400}
+@media(min-width:640px){.kuvapakka{gap:16px 14px;margin:18px 0 0}.kuvakortti{width:clamp(150px,(100% - 70px)/6,176px)}.etupuoli h3{font-size:12.4cqw}.suotimet,.suotimet:last-child{max-width:620px;gap:10px}.suotimet label:last-child{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){dialog.korttina::backdrop,.korttinapit{animation:none}}
+
+/* Korttien otsikot samalla violetilla kuin pakan sekoituksen tausta (sen kahden kirkkaimman sävyn #6d3587 ja #43195a puoliväli), yötilassa entinen vaalea keltainen */
+:root{--otsikko:#582771}.yo{--otsikko:#fdeab0}
+.etupuoli h3,.takapuoli h2,.kortti h3{color:var(--otsikko)}
+
+/* Pienempi päivän ja yön kytkin Asentokortit- ja Omat harjoitukset -sivuilla; etusivulla normaali koko */
+.sivunyla .kytkin{width:54px;height:28px;border-radius:14px}.sivunyla .kytkin::after{inset:-9px}
+.sivunyla .kytkin i{width:28px;height:28px}.sivunyla .kytkin i svg{width:21px;margin-top:-1px}.yo .sivunyla .kytkin i{transform:translateX(26px)}
+.sivunyla:not(:has(.sivu)){height:30px;margin-bottom:12px}
