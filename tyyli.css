@@ -245,7 +245,7 @@ dialog.taika::backdrop{background:none}
 @media(prefers-reduced-motion:reduce){dialog.korttina::backdrop,.korttinapit{animation:none}}
 
 /* Korttien otsikot samalla violetilla kuin pakan sekoituksen tausta (sen kahden kirkkaimman sävyn #803787 ja #531b5a puoliväli), yötilassa entinen vaalea keltainen */
-:root{--otsikko:#6a2971}.yo{--otsikko:#fdeab0}
+:root{--otsikko:#7d3086}.yo{--otsikko:#fdeab0}
 .etupuoli h3,.takapuoli h2,.kortti h3{color:var(--otsikko)}
 
 /* Pienempi päivän ja yön kytkin Asentokortit- ja Omat harjoitukset -sivuilla; etusivulla normaali koko */
@@ -265,7 +265,7 @@ html.yo,.yo body{background:#50185d}
 .yo{--otsikko:#f0c75e}
 .yo :is(.etupuoli,.takapuoli,.kortti,.asento){--luumu:#f0c75e;--teksti2:#e3b455;--kupari:#f0c75e;color:#f0c75e}
 /* Takapuolen tiedot eri väreillä: aihe violetti, tieto kulta, lisätieto kupari */
-.takapuoli dl{--teksti2:#cb672d}.yo .takapuoli dl{--teksti2:#e8874a}.yo .takapuoli dt{color:#de76e6}.yo .takapuoli .linkki{color:#f0c75e}
+.takapuoli dl{--teksti2:#cb672d}html:not(.yo) .takapuoli dl{color:#5a245f}html:not(.yo) .takapuoli dt{color:#a5640e}html:not(.yo) .takapuoli .linkki{color:#7d3086}.yo .takapuoli dl{--teksti2:#e8874a}.yo .takapuoli dt{color:#de76e6}.yo .takapuoli .linkki{color:#f0c75e}
 
 /* Yötilan korttien pohja on taustaa tummempi violetti. Kuvatiedostojen lähes musta tausta (#251327) vaihtuu samaan sävyyn lighten-sekoituksella, joten kuviin ei tarvitse koskea. */
 .yo{--kuvapohja:#3d1444}
