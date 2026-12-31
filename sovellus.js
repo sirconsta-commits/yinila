@@ -243,7 +243,7 @@ function korttiIkkuna(a, mista) {
 }
 // Reitti luettelon kortin ja suurennetun kortin välillä; leijuva kortti pidetään kokonaan näytöllä
 function korttiReitti(mista) {
-  const L = $('#lehti'), r = mista.getBoundingClientRect(), w = L.offsetWidth, h = L.offsetHeight, X = L.offsetLeft + w / 2, Y = L.offsetTop + h / 2, s = r.width / w, t = s * 1.2, rajaa = (x, a, b) => Math.min(b, Math.max(a, x));
+  const L = $('#lehti'), r = mista.firstElementChild.getBoundingClientRect(), w = L.offsetWidth, h = L.offsetHeight, X = L.offsetLeft + w / 2, Y = L.offsetTop + h / 2, s = r.width / w, t = s * 1.2, rajaa = (x, a, b) => Math.min(b, Math.max(a, x));
   const x = r.left + r.width / 2, y = r.top + r.height / 2, lx = rajaa(x, w * t / 2 + 10, innerWidth - w * t / 2 - 10), ly = rajaa(y - 18, h * t / 2 + 14, innerHeight - h * t / 2 - 14);
   return { L, matka: `translate(${x - X}px,${y - Y}px) scale(${s})`, leiju: `translate(${lx - X}px,${ly - Y}px) scale(${t})` };
 }
