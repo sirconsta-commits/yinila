@@ -84,7 +84,7 @@ let tila = lue('yin.teema', 'paiva'); if (!TILAT[tila]) tila = 'paiva';
 function yolla() { return tila === 'yo' || (tila === 'puhelin' && pimea.matches); }
 function valaise() {
   const y = yolla(); document.documentElement.classList.toggle('yo', y);
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', y ? '#170b1b' : '#fdf6e6');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', y ? '#37103c' : '#fdf6e6');
   document.querySelectorAll('img[src*="img/"]').forEach(i => { const u = i.getAttribute('src').replace(/^img\/(yo\/)?/, kuvat()); if (u === i.getAttribute('src')) return; if (i.srcset) i.srcset = i.srcset.replace(/img\/(pieni\/)?(yo\/)?/g, (_, p) => 'img/' + (p || '') + (yolla() ? 'yo/' : '')); i.setAttribute('src', u); });
   $('#kytkin')?.setAttribute('aria-checked', y);
 }
@@ -118,10 +118,13 @@ function mene(sivu) { if (S.sivu === 'loppu' && sivu !== 'loppu') hiljenna(); S.
 
 /* ---------- Näkymät ---------- */
 function vinkki() {
-  const sek = S.T * 60, k = pituudelle(tasolle(kaikki(), S.taso), sek), [a, b] = rajat(k, Math.min(S.n, k.length)), ok = sopivatMaarat(k, sek);
+  const sek = S.T * 60, k = pituudelle(tasolle(kaikki(), S.taso), sek), [a, b] = rajat(k, Math.min(S.n, k.length)),
+    ok = [1, 2, 3, 4, 5, 6, 7, 8].filter(n => { const [x, y] = rajat(k, n); return n <= k.length && sek + SIIRTYMA >= x && sek <= y; });
   if (sek >= a && sek <= b) return `${asentoa(S.n)} sopii ${S.T} minuuttiin.`.replace('asentoa sopii', 'asentoa sopii');
-  const ehdota = ok.length ? ok[Math.floor(ok.length / 2)] : sek < a ? 1 : 8;
-  const loppu = ehdota === S.n ? '' : ` <button class="linkki" id="ehdotus" data-t="maara" data-v="${ehdota}">Valitse ${asentoa(ehdota)}</button>`;
+  if (ok.includes(S.n)) return `${asentoa(S.n)} sopii ${S.T} minuuttiin.`;   // alun siirtymä saa ylittää keston puolella minuutilla
+  // Liian vähän asentoja: pienin riittävä määrä. Liikaa asentoja: suurin määrä, joka vielä mahtuu.
+  const lisaa = sek > b, sopiva = lisaa ? ok.find(n => n > S.n) : ok.filter(n => n < S.n).pop(), ehdota = sopiva || (lisaa ? 8 : 1);
+  const loppu = ehdota === S.n ? '' : ` <button class="linkki" id="ehdotus" data-t="maara" data-v="${ehdota}">Valitse ${sopiva ? (lisaa ? 'vähintään ' : 'enintään ') : ''}${asentoa(ehdota)}</button>`;
   return (sek > b ? `${S.n === 1 ? 'Yksi asento' : asentoa(S.n)} kestää enintään ${min(b)}.` : `${S.n === 1 ? 'Yksi asento' : asentoa(S.n)} kestää vähintään ${min(a)}.`) + loppu;
 }
 const pala = (t, v, teksti, on, id) => `<button class="pala" id="${id}" data-t="${t}" data-v="${v}" aria-pressed="${!!on}">${teksti}</button>`;
@@ -177,7 +180,7 @@ const nakymat = {
       return `<article class="tieto"><div class="rivi vali"><h2>${esc(x.nimi || 'Harjoitus')}</h2><span class="rivi" style="gap:0">${t !== 'tehdyt' ? `<button class="ikoni" id="t-${x.id}" data-t="suosikki" data-v="${x.id}" aria-pressed="${!!x.suosikki}" aria-label="Suosikki" ${x.suosikki ? 'style="color:var(--kulta)"' : ''}>${x.suosikki ? I.tahti.replace('<svg', '<svg style="fill:currentColor"') : I.tahti}</button>` : ''}<button class="ikoni" id="r-${x.id}" data-t="poista" data-v="${x.id}" aria-label="Poista harjoitus">${I.roska}</button></span></div>
         <p class="himmea pieni">${t === 'tehdyt' ? esc(pv) + ' · ' + min(Math.round(x.sek / 30) * 30) + ' · ' + asentoa(x.tehty) : min(as.length ? kesto(as) : 0) + ' · ' + asentoa(as.length)} · ${esc(kuvaus(x))}</p>
         <div class="pinot">${as.map(a => kuva(a)).join('')}</div>${as.length ? `<button class="linkki" style="padding:0" id="o-${x.id}" data-t="avaa" data-v="${x.id}">${t === 'tehdyt' ? 'Tee uudelleen' : 'Avaa harjoitus'}</button>` : ''}</article>`; }).join('')}</div>`
-      : `<div class="tyhja"><img src="${kuvat()}makaava-perhonen.webp" alt=""><p class="himmea">${tyhja}</p><button class="sivu" data-t="sivu" data-v="etu">Luo harjoitus</button></div>`}<p class="himmea pieni" style="text-align:center;margin-top:28px">Ääniohjauksen puhe on tuotettu tekoälyllä.</p></div>`;
+      : `<div class="tyhja"><span class="kehys"><img src="${kuvat()}makaava-perhonen.webp" alt=""></span><p class="himmea">${tyhja}</p><button class="sivu" data-t="sivu" data-v="etu">Luo harjoitus</button></div>`}<p class="himmea pieni" style="text-align:center;margin-top:28px">Ääniohjauksen puhe on tuotettu tekoälyllä.</p></div>`;
   },
 
   ajo: () => {
@@ -190,7 +193,7 @@ const nakymat = {
       <div class="keskus"><p class="sanoma" id="sanoma" aria-live="assertive">${esc(S.sanoma || '')}</p>
       ${tauko ? `<h1>${nimi}</h1>${v.t === 'siirtyma' && a !== RENTO ? `<p style="font-size:20px">${esc(a.nimi)}${a.puolet ? ', oikea puoli' : ''}</p>` : ''}<div class="kuu"><span class="aika" id="aika" role="timer"></span></div>`
       : q ? `${liikekuva(q, '(min-width:640px) 560px, 100vw')}<h1>${esc(q.nimi)}</h1><p class="vaihe">Väliliike</p><span class="aika" id="aika" role="timer"></span><p class="tiedot">${esc(q.ohje)}</p>`
-      : `${kuva(a, '(min-width:640px) 560px, 100vw').replace('class="kuva"', '').replace('loading="lazy"', '')}<h1>${esc(a.nimi)}</h1><p class="vaihe">${v.p || nimi || 'Asennon pito'}</p><span class="aika" id="aika" role="timer"></span>
+      : `<span class="kehys">${kuva(a, '(min-width:640px) 560px, 100vw').replace('class="kuva"', '').replace('loading="lazy"', '')}</span><h1>${esc(a.nimi)}</h1><p class="vaihe">${v.p || nimi || 'Asennon pito'}</p><span class="aika" id="aika" role="timer"></span>
         <p class="tiedot"><b>Avaa</b> ${esc(a.ensi.map(x => ALUEET[x]).join(', '))}<br><b>Meridiaanit</b> ${esc(a.mer.join(', '))}<br><b>${elementit(a).length > 1 ? 'Elementit' : 'Elementti'}</b> ${esc(elementit(a).join(', '))}</p>`}
       <p class="seuraava himmea">Seuraavaksi: ${esc(seur)}</p></div>
       ${alussa ? `<div style="padding:6px 22px 24px;width:min(100%,460px);margin:auto"><button class="paa" id="toisto" data-t="toisto">Aloita harjoitus</button></div>`
@@ -312,7 +315,7 @@ function lomake() {
   const y = ikkuna.scrollTop, f = document.activeElement?.id, A = Object.entries(ALUEET);
   avaa(`<div class="sisus"><h2>${d.id ? 'Muokkaa korttia' : 'Uusi asento'}</h2>
     <label for="l-nimi">Asennon nimi<input class="kentta" id="l-nimi" maxlength="40" value="${esc(d.nimi)}" autocomplete="off"></label>
-    <div>${kuva(d, '(min-width:640px) 560px, 100vw').replace('class="kuva"', 'class="kuva" style="border:1px solid var(--hiekka);border-radius:18px"')}</div>
+    <div class="kehys">${kuva(d, '(min-width:640px) 560px, 100vw').replace('class="kuva"', 'class="kuva" style="border:1px solid var(--hiekka);border-radius:18px"')}</div>
     <label for="l-kuva">Kuva<select id="l-kuva">${PERUSASENNOT.map(p => `<option value="${p.id}" ${d.kuva === p.id ? 'selected' : ''}>${p.nimi}</option>`).join('')}</select></label>
     <fieldset><legend>Ensisijainen alue</legend>${ruudut('ensi', A)}</fieldset><fieldset><legend>Muut alueet</legend>${ruudut('toissi', A.filter(([k]) => !d.ensi.includes(k)))}</fieldset>
     <fieldset><legend>Meridiaanit</legend>${ruudut('mer', MERIDIAANIT.map(x => [x, x]))}</fieldset><fieldset><legend>Elementit</legend>${ruudut('elt', ELEMENTIT.map(x => [x, x]))}</fieldset>
